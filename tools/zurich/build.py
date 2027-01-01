@@ -39,6 +39,7 @@ def game_line():
 #      climb from the lake up the hill (~78 m); only the lakeside quay kept at least 2.4 m above the lake (the surface model dips into the water there),
 #      the two bridges over the water (Walchebrücke over the Limmat, the Quaibrücke where it leaves the lake) level at 2.6 m above it ----
 BRIDGES = [[a, b] for a, b in J['bridges'] if b - a > 20]   # (the short ones are culverts: no parapets)
+PRE = json.load(open(os.path.join(HERE, 'zurich-prehodi.json')))   # (the free ways across the rails, user 1. 1. 2027 (P26): rows of def.prehodi, each along the middle of the tracks' opening in the barrier, its height the drawn ground's)
 def game_heights(Pn):
     s0 = np.arange(NP) * STEP
     hs = ndimage.gaussian_filter1d(H, 6, mode='wrap')
@@ -178,7 +179,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   const ZH_H = [%(zh)s];
   TRACK_DEFS.push({
     // ---- its own, once in the shared lists (tools/razdeli-proge.mjs): look (render.js), say, rainP (game.js), cloudTh, roadWear, grassNat, lawn, bbClassic (world.js), zivali (world-zivali.js)
-    look: { fog: 0xcfdbe6, sun: 0xfff1da, sunI: 1.16, sky: 0xbcd5f0, gnd: 0x6d6c64, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [70, 86, 60], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // Zürich: a clear late-summer afternoon, the sun from the south-west over the lake
+    look: { fog: 0xcfdbe6, sun: 0xfff3e0, sunI: 1.16, sky: 0xbcd5f0, gnd: 0x6d6c64, hemiI: 0.64, tint: [1.0, 1.0, 1.01], sat: 1.04, sunOff: [70, 86, 60], split: [[0.97, 1.0, 1.04], [1.03, 1.0, 0.96]] },   // Zürich: a clear late-summer afternoon, the sun from the south-west over the lake
     say: 'Zurich',
     zivali: { a: ['swan', 'duck'], t: [], city: true },
     id: 'zurich', name: 'Zürich, Švica', theme: 'zurich', laps: 3, halfWidth: 6.0,
@@ -188,6 +189,8 @@ var TRACK_DEFS = TRACK_DEFS || [];
     rivals: 11,
     // the barrier's own line on the right at Central: behind the tram tracks that swing out of the road on the inside of the bend and come back (13.1 m from the road's middle at 4572 m)
     rob: [[1, [4538, 12.5, 4574, 15, 4586, 14.1, 4600, 12.7, 4606, 12.5]]],
+    // the free ways across the rails (Core.Track._buildStubs; tools/zurich/zurich-prehodi.json): where tram tracks leave the road through the barrier a car may follow them, about 20 m, to a low edge across their end
+    prehodi: [%(pre)s],
     // the race with traffic on a circuit (Core.ways): both ways round, none by the start line; the city's mix, no bicycles or people on the road
     ringTf: true, traffic: { mix: [0.62, 0.24, 0.03, 0.05, 0.06], bike: 0, foot: 0 },
     comm: { introTraffic: ['Welcome to {track}, and the streets are open today: cars, vans and trams on the lap. Just you and {rival}, first home wins!', 'Here we are in {track}. A duel with {rival} through the traffic of the city. Where the rails run through the fence, a tram may be coming!'],
@@ -204,7 +207,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
   });
 })();
 ''' % dict(km='%.2f' % (Ln / 1000), rmin=f1(RMIN), zh=zh, desc=json.dumps(DESC % ('%.1f' % (Ln / 1000)).replace('.', ','), ensure_ascii=False), desc_en=json.dumps(DESC_EN % ('%.1f' % (Ln / 1000))), widths=json.dumps(widths(Ln)),
-           br=json.dumps([[round(a * sc, 1), round(b * sc, 1)] for a, b in BRIDGES]), names='\n'.join(names), pts=pts)
+           br=json.dumps([[round(a * sc, 1), round(b * sc, 1)] for a, b in BRIDGES]), pre=',\n      '.join(json.dumps(r) for r in PRE), names='\n'.join(names), pts=pts)
     path = os.path.join(ROOT, 'js', 'tracks', 'zurich.js'); open(path, 'w').write(src)
     print('wrote', path, len(src) // 1024, 'KB; heights %.1f-%.1f m above the lake' % (hk.min() - LAKE, hk.max() - LAKE))
 

@@ -688,7 +688,22 @@
       return [s0, d0]; };
     out.floodLook.pole = lampPole;
     const inDeck = (n) => underBridge(n) && n.lat > -(deckL[n.i] + 1.0) && n.lat < deckR[n.i] + 1.0;   // (under the widened deck, its edges and a metre)
-    P.pad = (x, z, h) => { if (isWater(x, z)) h = Math.min(h, LAKE - 1.8 - Math.min(edgeD(x, z), 40) * 0.04); return h; };
+    /* the free ways across the rails (def.prehodi; user 1. 1. 2027, P26): where tram tracks leave the road through the barrier a car may follow them, a side road
+       of some 20 m (Core.Track._buildStubs). swAt: the nearest one within m of a point (e: metres past its edge, under 0 inside; t along it, u across it); swY:
+       Core's own height there, which the ground takes, and with it all that is drawn on it */
+    const SW = T.stubs || [], _sp = {}, _sq = {};
+    const swAt = (x, z, m) => { let o = null; for (const S of SW) { const b = S.bb, W = S.hw + S.lim, E = S.L - 0.5; if (x < b[0] - m || x > b[2] + m || z < b[1] - m || z > b[3] + m) continue;
+      for (let j = 0; j + 1 < S.n; j++) { const X = S.x[j], Z = S.z[j], dx = S.x[j + 1] - X, dz = S.z[j + 1] - Z, l = Math.hypot(dx, dz) || 1, f = clamp(((x - X) * dx + (z - Z) * dz) / (l * l), j ? 0 : -99, j + 2 === S.n ? 99 : 1), px = x - X - dx * f, pz = z - Z - dz * f, t = (j + f) * 2;
+        const e = Math.max(Math.hypot(px, pz) - W, t - E, -t); if (e < (o ? o.e : m)) o = { S, e, t, u: (pz * dx - px * dz) / l }; } } return o; };
+    const inSW = (x, z, r) => !!swAt(x, z, r);
+    const swY = (S, t, u) => { const p = T.stubPt(S.k, clamp(t, 0, S.L - 0.01), _sp), q = T.query(p.x - p.tz * u, p.z + p.tx * u, S.i0, _sq); return q.deep || q.k !== S.k ? p.y : T.yAt(q); };
+    const swPad = (c) => { const w = c.S.hw, u = clamp(c.u, -w, w), g = u === c.u ? 0 : (swY(c.S, c.t, w) - swY(c.S, c.t, -w)) / (2 * w); return swY(c.S, c.t, u) + g * (c.u - u) - 0.1; };   // (the paving lies 6 cm over it)
+    P.pad = (x, z, h) => { if (isWater(x, z)) return Math.min(h, LAKE - 1.8 - Math.min(edgeD(x, z), 40) * 0.04);
+      const c = SW.length ? swAt(x, z, 11.5) : null; if (!c) return h; const nn = nrNear(x, z), d0 = nn.dd; if (nn.i < 0 || d0 > 1) return swPad(c);
+      let y = h + 0.16;   // (a node under the race's own paving: 14 cm under it, lower where the ground on its way up to the next node would show through the paving)
+      for (const a of [-8, 0, 8]) for (const b of [-8, 0, 8]) { const o = swAt(x + a, z + b, 11.5); if (!o || nrNear(x + a, z + b).dd <= 1) continue; const yo = swPad(o);
+        for (let f = 0.1; f < 0.9; f += 0.15) { const m = nrNear(x + a * f, z + b * f); if (m.i < 0 || m.dd > 0.3) break; y = Math.min(y, (m.hn - 0.06 - yo * f) / (1 - f)); } }
+      nn.dd = d0; return Math.max(y, h - 0.6); };   // (nrNear's answer is one object, the terrain reads dd from it)
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
       return lat > -(Math.max(T.bl[i] + 1.2, deckL[i])) && lat < Math.max(T.br[i] + 1.2, deckR[i]) ? hn - 0.05 : null; } return null; };
     const groundH = (x, z) => { const g = nrGround(x, z), d = BRC.length ? deckH(x, z) : null; return d != null ? Math.max(g, d) : g; };
@@ -903,9 +918,11 @@
     const CON = [0.74, 0.74, 0.72], COND = [0.58, 0.58, 0.57], RED = [0.78, 0.18, 0.16], WHT = [0.92, 0.92, 0.9];
     /* where tram tracks leave the race road through the barrier nothing stands over the rails, in any race (user 1. 1. 2027, P26): the routes' own gates
        (js/tramvaj.js) and every other drawn track that crosses the barrier's line at 24 degrees or more (a track that only runs along under it stays
-       fenced). The blocks and the fence end at both sides of the opening (closed ends, the last two blocks red and white, a post at the fence's end), and
-       across the ground lies only a red and white sill 10 cm high, open at each rail: the cars' limit is still there (Core's T.bl, T.br). Render's trams
-       draw no boards of their own then, only the posts with the warning lamps at the opening's ends (out.tramSill; js/tramvaj.js, view). */
+       fenced). The blocks and the fence end at both sides of the opening (closed ends, the last two blocks red and white, a post at the fence's end). Between
+       them the way is free: a car may drive on over the rails for some 20 m (swAt, above), between low blocks along its edges (swEdge). A red and white sill
+       10 cm high, open at each rail, lies only where the cars' limit has to stay on the tracks: across the way's end, at its edge where a track leaves over it,
+       and in an opening beside the way's mouth. Render's trams draw no boards of their own then, only the posts with the warning lamps at the opening's ends
+       (out.tramSill; js/tramvaj.js, view). */
     const TV = typeof Tramvaj !== 'undefined' ? Tramvaj : null, tramL = TV && TV.NET[T.def.id] ? TV.lay(T, TV.NET[T.def.id]) : null, openAt = [new Uint8Array(N), new Uint8Array(N)];
     if (tramL) for (const g of tramL.gates) for (let i = g.i0; i < g.i1; i++) openAt[g.sd > 0 ? 1 : 0][i % N] = 1;
     const RAILG = new Map(), rKey = (x, z) => Math.floor(x / 24) * 4096 + Math.floor(z / 24), railsAt = (x, z) => RAILG.get(rKey(x, z)) || [];   // (the tracks' middles by cells of 24 m)
@@ -917,17 +934,32 @@
         for (const [x0, z0, x1, z1] of railsAt(a[0], a[2])) { const vx = x1 - x0, vz = z1 - z0, D = ux * vz - uz * vx, lv = Math.hypot(vx, vz) || 1, sn = Math.abs(D) / (l * lv); if (sn < 0.4) continue;
           const t = ((x0 - a[0]) * vz - (z0 - a[2]) * vx) / D, u = ((x0 - a[0]) * uz - (z0 - a[2]) * ux) / D; if (t < 0 || t >= 1 || u < -0.001 || u > 1.001) continue;
           const w = (1.35 + 0.25 * Math.sqrt(1 - Math.min(1, sn * sn))) / sn / ds; for (let k = Math.floor(i + t - w); k < i + t + w; k++) O[(k + N) % N] = 1; } }   // (a tram's half width, along the barrier)
+      for (const S of SW) if (S.side === side) for (let q = -40; q <= 40; q++) { const i = (S.i0 + q + N) % N, c = Pt(i, side * (B[i] + 0.35), 0), w = swAt(c[0], c[2], 0); if (w && w.S === S) O[i] = 1; }   // (a way's whole mouth)
       for (let i = 0, last = -99; i < N; i++) if (O[i]) { if (i - last > 1 && i - last <= 4) for (let k = last + 1; k < i; k++) O[k] = 1; last = i; } }   // (no single blocks left between two openings)
     if (tramL) out.tramSill = (g) => { const O = openAt[g.sd > 0 ? 1 : 0]; let a = g.i0, b = g.i1; while (O[(a - 1 + N) % N]) a--; while (O[b % N]) b++; return { i0: a, i1: b }; };   // (a route's gate: its opening's ends)
     const railD = (x, z, [ax, az, bx, bz]) => { const ux = bx - ax, uz = bz - az, t = clamp(((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1), 0, 1); return Math.hypot(x - ax - ux * t, z - az - uz * t); };
-    const sill = (g, i, j, side) => {   // (one sample's 2 m: pieces of a metre, red and white in turn, none within 17 cm of a rail's middle)
-      const [mx, , mz] = Pt(i, side * (side > 0 ? T.br[i] : T.bl[i]), 0), near = railsAt(mx, mz).filter(r => railD(mx, mz, r) < 5), bi = side > 0 ? T.br[i] : T.bl[i], bj = side > 0 ? T.br[j] : T.bl[j], n = 20;
-      const at = (t, o, y) => { const p = Pt(i, side * (bi + o), y), q = Pt(j, side * (bj + o), y); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; };
-      const free = (k) => { const c = at((k + 0.5) / n, 0.35, 0); return !near.some(r => Math.abs(railD(c[0], c[2], r) - 0.5) < 0.17); };
+    const sillAt = (g, at, skip) => {   // (some 2 m of it along at(t, metres out, height): pieces of a metre, red and white in turn, none within 17 cm of a rail's middle, none where skip says so)
+      const [mx, , mz] = at(0.5, 0, 0), near = railsAt(mx, mz).filter(r => railD(mx, mz, r) < 5), n = 20;
+      const free = (k) => { const c = at((k + 0.5) / n, 0.35, 0); return !(skip && skip(c[0], c[2])) && !near.some(r => Math.abs(railD(c[0], c[2], r) - 0.5) < 0.17); };
       const prof = (t) => { const c = at(t, 0.35, 0), h = Math.max(0, nrGround(c[0], c[2]) + 0.06 - c[1]); return [at(t, 0.2, h - 0.1), at(t, 0.25, h + 0.1), at(t, 0.45, h + 0.1), at(t, 0.5, h - 0.1)]; };
       for (let k = 0; k < n;) { if (!free(k)) { k++; continue; } const e = k < n / 2 ? n / 2 : n; let m = k; while (m < e && free(m)) m++;
         const A = prof(k / n), B = prof(m / n), c = k < n / 2 ? RED : WHT, C4 = [c, c, c, c], r0 = g.row(A, C4), r1 = g.row(B, C4); g.link(r0, r1, 0, 3);
         for (const q of [A, B]) { const u = g.row([q[0], q[1]], C4), v = g.row([q[3], q[2]], C4); g.link(u, v, 0, 1); } k = m; } };
+    const sill = (g, i, j, side) => {   // (one sample's 2 m of the barrier's line)
+      const bi = side > 0 ? T.br[i] : T.bl[i], bj = side > 0 ? T.br[j] : T.bl[j];
+      sillAt(g, (t, o, y) => { const p = Pt(i, side * (bi + o), y), q = Pt(j, side * (bj + o), y); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; }, (x, z) => inSW(x, z, 0)); };
+    const swEdge = (g, S) => {   // (a way's two edges and its end: Core's limits for a car's corners)
+      const W = S.hw + S.lim, E = S.L - 0.5, p = {}, B = S.side > 0 ? T.br : T.bl;
+      const pt = (t, u, y) => { T.stubPt(S.k, clamp(t, 0, S.L - 0.01), p); const e = Math.max(0, t - S.L + 0.01), X = p.x, Z = p.z, tx = p.tx, tz = p.tz; return [X + tx * e - tz * u, swY(S, t, clamp(u, -S.hw, S.hw)) + y, Z + tz * e + tx * u]; };
+      const past = (t, u) => { const c = pt(t, u, 0), i = T.nearestIdx(c[0], c[2]); return ((c[0] - T.px[i]) * T.nx[i] + (c[2] - T.pz[i]) * T.nz[i]) * S.side > B[i] + 0.1; };
+      for (const sd of [1, -1]) { let t0 = 0; while (t0 < E && !past(t0, sd * W)) t0 += 0.25; const n = Math.max(1, Math.round((E + 0.5 - t0) / 2)), dt = (E + 0.5 - t0) / n, lo = [];
+        const sec = (t) => [pt(t, sd * (W + 0.1), -0.4), pt(t, sd * (W + 0.1), 0.82), pt(t, sd * (W + 0.6), 0.82), pt(t, sd * (W + 0.6), -0.4)];
+        for (let a = 0; a < n; a++) lo.push([0, 0.5, 1].some(f => { const c = pt(t0 + (a + f) * dt, sd * (W + 0.35), 0); return railsAt(c[0], c[2]).some(r => railD(c[0], c[2], r) < 1.8); }));   // (a track passes there)
+        for (let a = 0; a < n; a++) { const ta = t0 + a * dt; if (lo[a]) { sillAt(g, (f, o, y) => pt(ta + f * dt, sd * (W + o), y)); continue; }
+          const k = a % 2, top = k ? CON : CON.map(v => v * 0.93), face = k ? COND : COND.map(v => v * 0.95), A = sec(ta), D = sec(ta + dt), c = [face, top, top, face];
+          for (const [on, r] of [[!a || lo[a - 1], A], [a === n - 1 || lo[a + 1], D]]) if (on) { const u = g.row([r[0], r[1]], [face, face]), v = g.row([r[3], r[2]], [face, face]); g.link(u, v, 0, 1); }
+          if (sd < 0) { A.reverse(); D.reverse(); } g.link(g.row(A, c), g.row(D, c), 0, 3); } }
+      const m = Math.max(1, Math.round(W)); for (let a = 0; a < m; a++) sillAt(g, (f, o, y) => pt(E + o, W - (a + f) * 2 * W / m, y)); };
     const bend = new Uint8Array(N); for (let i = 0; i < N; i++) { const a = T.hd[i], b = T.hd[(i + 4) % N]; let d = Math.abs(b - a); if (d > Math.PI) d = TAU - d; if (d > 0.22) for (let k = -6; k <= 10; k++) bend[(i + k + N) % N] = 1; }
     for (let c0 = 0; c0 < N; c0 += RC) {
       const gb = new RB();
@@ -945,6 +977,7 @@
         const c = side < 0 ? [top, face, face] : [face, face, top];
         const ra = gb.row(p, c), rb = gb.row(q, c); gb.link(ra, rb, 0, 2);
       }
+      for (const S of SW) if (S.i0 >= c0 && S.i0 < c0 + RC) swEdge(gb, S);
       addM(gb, rMat, true);
     }
     {
@@ -1049,6 +1082,7 @@
       for (const side of [-1, 1]) for (let s = a - 2; s < b + 2; s += 2) {
         const i = T.idx(s), j = T.idx(s + 2), oi = side * ((side > 0 ? deckR[i] : deckL[i]) - 0.25), oj = side * ((side > 0 ? deckR[j] : deckL[j]) - 0.25);
         const A = Pt(i, oi, -0.12), B = Pt(j, oj, -0.12), mx = (A[0] + B[0]) / 2, mz = (A[2] + B[2]) / 2, y = (A[1] + B[1]) / 2, len = Math.hypot(B[0] - A[0], B[2] - A[2]) + 0.04, ang = Math.atan2(B[2] - A[2], B[0] - A[0]), g = scen.get(mx, mz);
+        if (inSW(mx, mz, 0.6)) continue;   // (open where the way over the rails leads in)
         box(g, mx, y - 0.3, mz, len, 0.75, 0.5, ang, st, stT, true);
         box(g, A[0], A[1] + 0.45, A[2], 0.07, 0.65, 0.07, ang, ir, ir);
         box(g, mx, y + 1.08, mz, len, 0.07, 0.09, ang, ir, ir);
@@ -1598,7 +1632,7 @@
     const bhPush = (pts) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
       for (let a = Math.floor(x0 / BHC); a <= Math.floor(x1 / BHC); a++) for (let b = Math.floor(z0 / BHC); b <= Math.floor(z1 / BHC); b++) { const k = a + ',' + b; let Lc = BH.get(k); if (!Lc) BH.set(k, Lc = []); Lc.push(pts); } };
     const inBld = (x, z) => { const Lc = BH.get(Math.floor(x / BHC) + ',' + Math.floor(z / BHC)); if (!Lc) return false; for (const p of Lc) if (inPoly(p, x, z)) return true; return false; };
-    const freeAt = (x, z, r) => !inBld(x, z) && !inBld(x + r, z) && !inBld(x - r, z) && !inBld(x, z + r) && !inBld(x, z - r) && !isWater(x, z);
+    const freeAt = (x, z, r) => !inSW(x, z, r) && !inBld(x, z) && !inBld(x + r, z) && !inBld(x - r, z) && !inBld(x, z + r) && !inBld(x, z - r) && !isWater(x, z);
     // the asphalt pavements' repairs, as the street has them: the cables' trenches and the patches, their joints sealed (docs/proge/zurich.md, Približki):
     // laid along the race's road behind its blocks, only where the ground is asphalt, free of houses, water and lawn; in the street furniture's meshes
     let nPatch = 0;
@@ -2103,14 +2137,15 @@
           for (let t = 0; t <= m; t++) { const nn = nrNear(ax + (bx - ax) * t / m, az + (bz - az) * t / m); n++; if (nn.i >= 0 && Math.abs(nn.lat) < 30 && onBridgeS(nn.i * ds)) hit++; } }
         if (BR.length && hit >= n * 0.6) { r.skip = true; continue; }
         if (!P.some(([x, z]) => isWater(x, z))) continue;
-        const y0 = Math.max(1.5, nrGround(...P[0])), y1 = Math.max(1.5, nrGround(...P[P.length - 1])), acc = [0];
+        const endY = ([x, z]) => { const c = swAt(x, z, 1); return Math.max(1.5, nrGround(x, z), c ? swY(c.S, c.t, c.u) : 0); }, y0 = endY(P[0]), y1 = endY(P[P.length - 1]), acc = [0];   // (a way over the rails leads onto the bridge at 4668 m: its deck begins at the way's height)
         for (let q = 0; q + 1 < P.length; q++) acc.push(acc[q] + Math.hypot(P[q + 1][0] - P[q][0], P[q + 1][1] - P[q][1]));
         const tot = acc[acc.length - 1] || 1;
         r.deckY = (x, z) => { let bd = 1e9, bs = 0; for (let q = 0; q + 1 < P.length; q++) { const [ax, az] = P[q], [bx, bz] = P[q + 1], vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz || 1,
           t = clamp(((x - ax) * vx + (z - az) * vz) / l2, 0, 1), d = Math.hypot(x - ax - vx * t, z - az - vz * t); if (d < bd) { bd = d; bs = acc[q] + t * Math.sqrt(l2); } } return lerp(y0, y1, bs / tot); };
         if (P.slice(1, -1).concat([P[0]]).some(([x, z]) => oldDeck.has(Math.round(x) + ',' + Math.round(z)))) continue;
         const W = r.W + 0.6;
-        for (let q = 0; q + 1 < P.length; q++) { const [ax, az] = P[q], [bx, bz] = P[q + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
+        for (let q = 0; q + 1 < P.length; q++) for (let k = 0, m = Math.max(1, Math.ceil(Math.abs(y1 - y0) * (acc[q + 1] - acc[q]) / tot / 0.15)); k < m; k++) {   // (a deck that falls: short pieces, steps of at most 15 cm)
+          const [px, pz] = P[q], [qx, qz] = P[q + 1], ax = lerp(px, qx, k / m), az = lerp(pz, qz, k / m), bx = lerp(px, qx, (k + 1) / m), bz = lerp(pz, qz, (k + 1) / m), len = Math.hypot(bx - ax, bz - az); if (len < 0.5) continue;
           const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nn.i >= 0 && nn.dd < 1) continue;
           const y = r.deckY(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = scen.get(mx, mz);
           box(g, mx, y - 1.2, mz, len + 0.3, 1.2, W * 2, ang, [0.56, 0.55, 0.53], [0.44, 0.43, 0.42]);
@@ -2137,7 +2172,7 @@
           t = clamp(((x - ax) * ux + (z - az) * uz) / l2, 0, 1); if (Math.hypot(x - ax - ux * t, z - az - uz * t) < r) return true; } } return false; };
       // the side streets run on to the race's asphalt (user 14. 12.: only the barrier stands across a street's mouth, not the paving): kept
       // wherever the point is off the asphalt; on the race's verge (paving out to 3 m behind the barrier, at road height) laid on top of it
-      tramAt = nearTram;
+      tramAt = (x, z, r) => nearTram(x, z, r) || inSW(x, z, r);
       const keep = (x, z, tx, tz) => { if (isWater(x, z)) return false; const nn = nrNear(x, z); if (nn.i < 0 || nn.dd >= 3.0) return true;
         return Math.abs(nn.lat) > T.wAt(nn.i) + 0.05 && Math.abs(tx * T.tx[nn.i] + tz * T.tz[nn.i]) < 0.8; };
       const inFront = (x, z) => { const nn = nrNear(x, z); return nn.i >= 0 && nn.dd < 0.6; };   // (on the race's side of its barrier, or in it)
