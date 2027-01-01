@@ -4,3 +4,10 @@
 - `predlog-A.png`: ista vrsta, večji gumbi, cena pod »Kupi«
 - `predlog-B.png`: en velik gumb čez vso širino, soseda sta majhna
 - `predlog-C.png`: združena vrstica, levo zadnja proga oziroma cena, desno gumb
+
+# P2 in P2b: izvedeno (predlog A), slike iz prave igre
+
+- `P2-pokonci-prej-potem.jpg`: od leve: kupljen avto prej, potem; nekupljen avto prej, potem
+- `P2-lezece-prej-potem.jpg`: zgoraj kupljen avto (levo prej, desno potem), spodaj nekupljen avto
+- `P2-racunalnik-prej-potem.jpg`: enako za računalnik
+- `P2b-pokonci-odpelji.jpg`, `P2b-lezece-odpelji.jpg`, `P2b-racunalnik-odpelji.jpg`: »Dirkaj«: garaža, avto se odpelje skozi vrata, preliv v start dirke
