@@ -221,6 +221,7 @@
     U.H.value.copy(fog).multiplyScalar(dim); top(U.Z.value); U.S.value.copy(sun);
     const k = K.prod, s = snow ? 0 : 1, c = k.tone;
     k.uK.value.set(k.grain * s, k.blot * s, k.sun * s, k.film * s); k.uT.value.set(1 + (c[0] - 1) * s, 1 + (c[1] - 1) * s, 1 + (c[2] - 1) * s, k.pool * s);
+    for (const n in K) K[n].uT.value.w = K[n].pool * s;   // (no dark water standing on ice or on a road in the snow, on any of them: as js/render.js puddles)
   }
   Render.ext.cesta = { look, world, step, U, K, detail };
 })();

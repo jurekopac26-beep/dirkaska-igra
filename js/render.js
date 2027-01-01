@@ -5036,9 +5036,9 @@ const Render = (function () {
     if (!pitAp || pitAp.T !== T) pitAp = { T, ap: pitLook(T).ap };
     const w = q.d * p.sd; return Math.abs(w - p.o) < 3.4 || (p.t > 0.999 && w > p.lout && w < p.lout + pitAp.ap - 1.2 && apronAt(T, q.s));
   }
-  const pudOk = (T) => !!T && !T.open && T.def.roadSurface !== 'makadam' && !!world;
+  const pudOk = (T) => !!T && !T.open && T.def.roadSurface !== 'makadam' && !T.def.ice && !!world;   // (on ice none: dark asphalt under them, asLed)
   function puddles(R, pre) {   // (pre: as dryLine's)
-    const T = R && R.track, can = pudOk(T), on = can && wetW > 0.15;
+    const T = R && R.track, can = pudOk(T), on = can && wetW > 0.15 && world.seasonKey !== 'winter';   // (nor under winter's snow)
     if ((on || (pre && can)) && !pud) pud = ownRnd(() => buildPuddles(T));
     if (!pud) return;
     const k = on ? clamp((wetW - 0.15) / 0.45, 0, 1) : 0, night = atmos.tod === 'night';
@@ -5357,6 +5357,7 @@ const Render = (function () {
      shrink as it dries. A dry road, the rain all the race: as before. The dry line's own band (dry): no patches ---------------- */
   const asU = { uAsS: { value: new THREE.Vector3(0, 1, 0) }, uAsC: { value: new THREE.Color(0, 0, 0) },
     uAsN: { value: null }, uAsW: { value: -1 }, uAsD: { value: 0 }, uAsR: { value: 0 }, uAsK: { value: new THREE.Color(0.6, 0.62, 0.65) } };
+  const asLed = { get value() { return 0.25 * asU.uAsD.value; } };   // (uAsD of a road of ice, def.ice: the ice's white shows through the water on it, a quarter of the wet asphalt's darkness)
   const AS_WET = 'float asWm = 0.0;\nif ( uAsD > 0.0 ) { vec2 asP = vAsW.xz; float asN = 0.6 * texture2D( uAsN, mat2( 0.82, 0.57, -0.57, 0.82 ) * asP * 0.03125 ).r + 0.4 * texture2D( uAsN, mat2( 0.31, -0.95, 0.95, 0.31 ) * asP * 0.0488 + 0.37 ).r;\n' +
     '  asWm = smoothstep( asN - 0.035, asN + 0.035, uAsW ); diffuseColor.rgb *= 1.0 - uAsD * asWm; }';
   function asNoise() {   // (128 px, tiling: value noise in 4 octaves of 16, 8, 4 and 2 px, its values spread evenly over 0..1 by their rank)
@@ -5385,6 +5386,7 @@ const Render = (function () {
     m.onBeforeCompile = (sh, r) => {
       prev.call(m, sh, r);
       for (const k in asU) sh.uniforms[k] = asU[k];
+      if (curTrack && curTrack.def.ice && world && m === world.asphaltMat) sh.uniforms.uAsD = asLed;   // (the ice alone; an asphalt road by it, the pass's, as anywhere)
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAsW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvAsW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
       let f = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAsS; uniform vec3 uAsC; varying vec3 vAsW;' + (dry ? '' : '\nuniform sampler2D uAsN; uniform float uAsW; uniform float uAsD; uniform float uAsR; uniform vec3 uAsK;'))
