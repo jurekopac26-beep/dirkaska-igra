@@ -494,6 +494,26 @@ Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki s
 
 **Slike**: veja `slike/tapini-P18-0101`, `k4-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k4-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
 
+## Videz, krog 12: krošnje, daljna pobočja na NIZKI in podrastje (1. 1. 2027, ista veja)
+
+Samo narisano, v `js/world-tapini.js`; trasa, višine, širine, fizika in trki so isti (debla in drogovi: 0 razlik na vseh stopnjah). Viri in zgledi so isti kot v krogu 8. Česar noben vir ne pokaže, je označeno z **domneva**. Primerjana mesta: 20, 60, 100, 280, 337, 390, 430, 485, 604, 690, 700, 850 in 930 m.
+
+| Mesto | V resnici | Vir | Prej v igri | Zdaj |
+|---|---|---|---|---|
+| vsa cesta, krošnje dreves | listje visi v ravnih plasteh, med plastmi se vidi nebo ali veja; zelena je olivna, na soncu svetlejša | fotografije gozda (Typical Kokoda Track, gozd ob cesti Ok Ma) | strnjene modrozelene blazine iz drobnih enakih listov | listi so večji in jih je manj, rob krošnje je raztrgan, med šopi so odprtine, vrh je svetlejši; toni so izmerjeni na fotografijah |
+| 280, 430, 700 m, druga stran soteske na NIZKI in SREDNJI | sklenjene krošnje | Sentinel-2 | slika krošenj se je na strmem pobočju razvlekla v navpične proge | slika leži tako, kot jo vidi kamera, zato ostane cela; brez novih oglišč |
+| 430, 485, 604 m, pobočja, ki jih kamera vidi s strani, na NIZKI in SREDNJI | krošnja ob krošnji, vrhovi štrlijo iz pobočja | fotografija gozda, Sentinel-2 | gladka ploskev s sliko | tam stojijo posamezne krošnje (po ena ploskev na drevo); drugod ostane slika |
+| vsa cesta, podrastje | šopi različnih višin, listi visijo s povešenih stebel, vmes sta trava in praprot; zelena je temna | fotografija (Typical Kokoda Track) | bledo zelene okrogle blazine, vse enake | grmi s povešenimi stebli različnih dolžin, zelišča z lističi, trave in praproti brez bledega odtenka, senca ni več modrikasta |
+| tla pod gozdom | – | – | pod gozdom in podrastjem se je risala še skupna ploskev tal, ki je ni bilo videti | ta tla se ne rišejo več; pod robom gozda je redka temna mreža, da se skozi listje nikjer ne vidi nebo |
+
+**Obremenitev** (844×390, suho; klici risanja in tisoč oglišč, konec 4. kroga → zdaj): VISOKA pri 20 m 226/1053 → 213/973, 100 m 156/833 → 147/775, 280 m 192/883 → 184/831, 517 m 187/900 → 182/863, 850 m 130/595 → 129/588; SREDNJA pri 20 m 225/1042 → 213/973, 430 m 176/781 → 172/751; NIZKA pri 20 m 181/690 → 171/606, 100 m 139/526 → 131/469, 280 m 152/567 → 145/515, 430 m 153/534 → 164/514, 700 m 138/500 → 142/479, 930 m 134/369 → 137/367; dež pri 20 m 216/1005 → 203/925, 700 m 165/763 → 161/736. Preizkus obremenitve (`tests/browser/perf.test.mjs`, NIZKA): 162 klicev na sliko, največ 182, 504 tisoč oglišč, največ 553 tisoč (meja testa 196 klicev in 713 tisoč).
+
+**Čas slike na NIZKI** (programsko risanje, primerjava v parih z izhodiščem pred nalogo P18): po 2. delu tega kroga je bila slika pri 280 in 430 m za 12 % počasnejša od izhodišča, po 3. delu je pri 280 m za 2 %, pri 430 m pa za 10 %. Pri 430 m največ vzameta senčnik brega (trije odčitki slike namesto dveh) in blato na cesti; oba sta približno enako draga.
+
+**Ostaja, ker je v skupnih datotekah**: plasti megle (`js/render.js`) režejo krošnje in breg reke (850 m; ostri robovi tudi pri 700 in 930 m); robovi senc na cesti so oglati (581, 645, 677 m); skupna koda izkoplje strugo do 82 m pregloboko (x 288–480, z 0–192), zato jo svet proge zakrije s svojim gozdom; `js/data/ovire.js` za Tapini ni usklajen z narisanim svetom (tudi brez teh sprememb).
+
+**Slike**: veja `slike/tapini-P18-0101`, `k5-…` (šest parov z istih mest, seznam v `slike.md`, vsi na `k5-kartica.jpg`). **Golden ni posodobljen** (`world` za `tapini`).
+
 ## Dan dirke (9. 12. 2026, `js/world-tapini-dan.js`)
 
 Posnetka dirke ali zapore na cesti Tapini–Woitape nismo našli (Wikimedia Commons ima le stari letalski posnetek letališča). Po virih: tekmovanja v PNG (motocikli, Port Moresby, Lae) progo označijo z barvnim trakom in začnejo ob 8.00 ([The National](https://www.thenational.com.pg/?p=15879), [The National](https://www.thenational.com.pg/?p=3400)); zapore podeželskih cest so posekana debla in velike skale ([RNZ](https://www.radionz.co.nz/international/pacific-news/187413/)); redarji in policija v modrem ([NBC](https://www.nbc.com.pg/post/33367/)); cesta je 118 km makadama, ljudje pomagajo vozilom čez slabe odseke ([PNG Haus Bung](https://pnghausbung.com/tapini-highway-crumbling-away-with-no-government-assistance), [NBC](https://www.nbc.com.pg/post/31353/)). Viri so samo opisi (brez prevzetih slik ali podatkov, zato ne v »Zasluge«).
