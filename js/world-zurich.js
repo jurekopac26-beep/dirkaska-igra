@@ -16,7 +16,7 @@
   const API = World.api;
   const {
     Chunks, GB, IChunks, NRC, RB, TAU, addShore, atS, atSf, box, clamp, cone, crH, crowdCtx, crowdFinish, crowdRun, cyl, gable, hjCutMat,
-    ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, parkedCar, rng, shoreBand,
+    ico, inPoly, lerp, nrDem, nrDist, nrGH, nrGround: nrG0, nrLC, nrLCf, nrNear, nrPrep, nrShade, nrTileGeo, nrTileOn, parkedCar, rng, shoreBand,
     sstep, valueNoise2, vary, waterMat, waterline
   } = API;
   let T, LOD;   // (World's, for the build under way)
@@ -587,6 +587,17 @@
     const R = rng(1218), N = T.N, ds = T.ds, sStart = T.startS, def = T.def, L = T.len, ZD = ZH_DATA;
     if (!def.dem) { def.dem = ZD.dem; def.lc = ZD.lc; }   // (nrPrep reads the corridor's terrain and land cover from the track)
     const root = new THREE.Group(); scene.add(root);
+    // the ground beside the retaining walls (ZD.ter: tools/zurich/teren.py, swissALTI3D): TN holds the ground's nodes there, [metres behind the
+    // wall's line (before it < 0), the land's height as it runs on from the road, the measured height above the wall], TC the cells the line crosses:
+    // they are drawn and asked for in two pieces, each at its own height, with the wall between them. TLV 1 or 2: the lower or upper height alone
+    // (a strip of paving whose edge reaches over the line stays on the side of its middle)
+    const TER = ZD.ter || [], TN = new Map(), TC = new Map(); let TLV = 0;
+    const terF = (x, z) => { const G = API.NR.G, gx = (x - G.x0) / NRC, gz = (z - G.z0) / NRC, i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, lo = u + v <= 1, k = i * 4096 + j;
+      const a = TN.get(lo ? k : k + 4097), b = a && TN.get(lo ? k + 4096 : k + 1), d = b && TN.get(lo ? k + 1 : k + 4096); if (!d) return null;   // (TN's four values at a place: metres behind the wall's line, the land below it and above it, 1 by a wall, 0 by a slope)
+      const wb = lo ? u : 1 - u, wd = lo ? v : 1 - v, wa = 1 - wb - wd; return [a[0] * wa + b[0] * wb + d[0] * wd, a[1] * wa + b[1] * wb + d[1] * wd, a[2] * wa + b[2] * wb + d[2] * wd, a[3] * wa + b[3] * wb + d[3] * wd]; };
+    function nrGround(x, z) { const q = TC.size ? terF(x, z) : null; return q ? q[TLV || (q[0] >= 0 ? 2 : 1)] : nrG0(x, z); }
+    // (the level a way's piece by a wall lies on, from its middle: 1 below, 2 above, 0 where there is no wall: its edges and kerbs then stay on it too)
+    const terLv = (x, z) => { const q = TC.size ? terF(x, z) : null; return q && q[3] > 0.5 && q[2] - q[1] > 0.3 && Math.abs(q[0]) < 12 ? (q[0] >= 0 ? 2 : 1) : 0; };
     const out = { root, dyn: {}, groundH: nrGround, camFloor: (x, z) => Math.max(nrGround(x, z), LAKE), props: [], farClip: true, ownTex: [], winMaps: [] };
     // the night's street lamps (js/render.js floodlights): a warmer light, its pool on the road by the
     // lamp's own post (off: 0.8 of the half width from the middle, not in mid-road), a little wider and softer
@@ -706,6 +717,24 @@
       for (const a of [-8, 0, 8]) for (const b of [-8, 0, 8]) { const o = swAt(x + a, z + b, 11.5); if (!o || nrNear(x + a, z + b).dd <= 1) continue; const yo = swPad(o);
         for (let f = 0.1; f < 0.9; f += 0.15) { const m = nrNear(x + a * f, z + b * f); if (m.i < 0 || m.dd > 0.3) break; y = Math.min(y, (m.hn - 0.06 - yo * f) / (1 - f)); } }
       nn.dd = d0; return Math.max(y, h - 0.6); };   // (nrNear's answer is one object, the terrain reads dd from it)
+    // the nodes beside the retaining walls: the measured land counts from the wall's line on (where the step is a slope, over its first 6 m) and
+    // runs out into the corridor's own between 52 and 84 m from the axis; a free way off the road keeps its own ground
+    const lin = (a, s) => { let k = 0; while (k + 2 < a.length && a[k + 2] < s) k += 2; return k + 2 >= a.length || s <= a[k] ? a[k + 1] : lerp(a[k + 1], a[k + 3], (s - a[k]) / (a[k + 2] - a[k])); };
+    const terLine = (R, i, s) => Math.max(lin(R[1], s), (R[0] > 0 ? T.br[i] : T.bl[i]) + 0.6);
+    if (TER.length) { const pad0 = P.pad, BX = TER.map(R => { const b = [1e9, -1e9, 1e9, -1e9]; for (let s = R[4] - 16; s <= R[4] + R[6].length * 5 + 16; s += 4) { const i = Math.round(s / ds), x = T.px[i], z = T.pz[i]; b[0] = Math.min(b[0], x - 90); b[1] = Math.max(b[1], x + 90); b[2] = Math.min(b[2], z - 90); b[3] = Math.max(b[3], z + 90); } return b; });
+      const terAt = (x, z, h) => { for (let r = 0; r < TER.length; r++) { const b = BX[r]; if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; const n = nrNear(x, z), i = n.i; if (i < 0) { n.dd = 999; return null; }
+          const R = TER[r], [sd, , gw, fw, s0, C, H] = R, o = sd * n.lat, s = i * ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; if (o < -12 || s < s0 - 16 || s > s0 + H.length * 5 + 11) continue;
+          const f = o - terLine(R, i, s), g = lin(gw, s), W = (g + (1 - g) * sstep(0, 6, f)) * lin(fw, s) * (1 - sstep(52, 84, o)); if (W <= 0) return [f, h, h, 0];
+          const a = clamp((s - s0) / 5, 0, H.length - 1.001), ra = Math.floor(a), oo = clamp(o, C[0], C[C.length - 1]); let c = 0; while (c + 2 < C.length && C[c + 1] < oo) c++; const fc = (oo - C[c]) / (C[c + 1] - C[c]);
+          return [f, h, lerp(h, T.hy[i] + lerp(lerp(H[ra][c], H[ra][c + 1], fc), lerp(H[ra + 1][c], H[ra + 1][c + 1], fc), a - ra) / 10, W), g * lin(fw, s)]; } return null; };
+      P.pad = (x, z, h) => { const y = pad0(x, z, h), q = isWater(x, z) ? null : terAt(x, z, h); if (!q) return y; if (y !== h) { q[0] = Math.min(q[0], -0.5); q[1] = y; }
+        TN.set(Math.round((x - G.x0) / NRC) * 4096 + Math.round((z - G.z0) / NRC), q); return q[0] >= 0 ? q[2] : q[1]; };
+      for (const R of TER) for (let s = R[4] - 8; s <= R[4] + R[6].length * 5 + 4; s += 4) { const i = Math.round(s / ds), l = terLine(R, i, s); for (let o = l - 14; o <= l + 14; o += 4) { const p = Pt(i, R[0] * o, 0); nrG0(p[0], p[2]); } }
+      // (the line runs straight from cell to cell: in a tight bend it is pushed out until the wall stands half a metre behind the barrier everywhere)
+      for (let n = 0; n < 3; n++) for (const R of TER) for (let s = R[4] - 8; s <= R[4] + R[6].length * 5 + 4; s++) { const i = Math.round(s / ds) % T.N, p = Pt(i, R[0] * ((R[0] > 0 ? T.br[i] : T.bl[i]) + 0.5), 0), q = terF(p[0], p[2]); if (!q || q[0] <= 0 || q[2] - q[1] < 0.03) continue;
+        const gx = (p[0] - G.x0) / NRC, gz = (p[2] - G.z0) / NRC, a = Math.floor(gx), b = Math.floor(gz), k = a * 4096 + b; for (const m of gx - a + gz - b <= 1 ? [k, k + 4096, k + 1] : [k + 4097, k + 1, k + 4096]) { const e = TN.get(m), up = e[0] >= 0; e[0] -= q[0] + 0.02; if (up && e[0] < 0) G.h[m % 4096 * G.nx + Math.floor(m / 4096)] = e[1]; } }
+      for (const k of TN.keys()) { const e = [TN.get(k), TN.get(k + 4096), TN.get(k + 1), TN.get(k + 4097)], mix = (a, b, c) => a && b && c && !((a[0] >= 0) === (b[0] >= 0) && (a[0] >= 0) === (c[0] >= 0)) && Math.max(Math.abs(a[2] - a[1]), Math.abs(b[2] - b[1]), Math.abs(c[2] - c[1])) > 0.03;
+        const lo = mix(e[0], e[1], e[2]), up = mix(e[3], e[2], e[1]); if (lo || up) TC.set(k, [lo, up]); } }
     const deckH = (x, z) => { for (const [bx, bz, r2] of BRC) if ((x - bx) ** 2 + (z - bz) ** 2 < r2) { const n = nrNear(x, z); if (!underBridge(n)) return null; const i = n.i, lat = n.lat, hn = n.hn;
       return lat > -(Math.max(T.bl[i] + 1.2, deckL[i])) && lat < Math.max(T.br[i] + 1.2, deckR[i]) ? hn - 0.05 : null; } return null; };
     const groundH = (x, z) => { const g = nrGround(x, z), d = BRC.length ? deckH(x, z) : null; return d != null ? Math.max(g, d) : g; };
@@ -1054,7 +1083,7 @@
 
     /* ---- the verges between the asphalt, the blocks and the pavements (paving, lifted onto the ground where it rises) ---- */
     const vergeRow = (i, side) => {
-      const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o, g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; return [o, Math.max(h, g)]; };
+      const w = T.wAt(i), bar = side > 0 ? T.br[i] : T.bl[i], y = T.hy[i], lift = (o, h) => { const q = side * o; TLV = 1; const g = nrGround(T.px[i] + T.nx[i] * q, T.pz[i] + T.nz[i] * q) + 0.06 - y; TLV = 0; return [o, Math.max(h, g)]; };   // (by a stone wall: the ground at its foot)
       return [[w, 0.0], [w + 0.6, 0.0], lift(Math.max(w + 0.9, bar - 0.2), 0.0), lift(bar + 0.8, 0.0), lift(bar + 3.0, -0.12)];
     };
 
@@ -2397,7 +2426,7 @@
         for (let k = 0; k + 1 < r.pts.length; k++) {
           const [ax, az] = r.pts[k], [bx, bz] = r.pts[k + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
           const tx = (bx - ax) / len, tz = (bz - az) / len, px = -tz, pz = tx, us = r.sf ? us0 : uvAlong(ax, az, tx, tz, ss, r.W); ss += len;
-          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + (h > 1 ? 0 : 0.1)), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+          for (let t = 0, h = 4; t < len; t += h) { h = stepAt(ax + tx * t, az + tz * t); const t1 = Math.min(len, t + h + (h > 1 ? 0 : 0.1)), x0 = ax + tx * t, z0 = az + tz * t, x1 = ax + tx * t1, z1 = az + tz * t1, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2; TLV = terLv(mx, mz);
             const na = lerpN(VN[k], VN[k + 1], t / len), te = Math.min(len, t + h), nb = lerpN(VN[k], VN[k + 1], te / len), NN = [na[0], na[1], nb[0], nb[1]], dl = nrDist(mx, mz), ov = [tx * (t1 - te), tz * (t1 - te)];
             if (dl > REACH || (isWater(mx, mz) && !r.deckY)) continue;
             const nn = nrNear(mx, mz), ni = nn.i, nlat = nn.lat, ndd = nn.dd, g = gS.get(mx, mz);   // (nrNear's answer is shared: kept before the next call)
@@ -2422,11 +2451,12 @@
               nKerbS++; }
           }
         }
+        TLV = 0;
         // the lane lines and the crossings (the lines stop 3.5 m short of a crossing, short of another street and off the trams' tracks)
         const LO = lineOffs(r); if (!LO.length && !r.cr.length) return;
         const at = along(r), tot = r.acc[r.acc.length - 1];
         const quadS = (s0, s1, o0, o1, y, c) => { const P = [at(s0, o0), at(s0, o1), at(s1, o1), at(s1, o0)], mx = (P[0][0] + P[2][0]) / 2, mz = (P[0][1] + P[2][1]) / 2;
-          qUp(gk.get(mx, mz), P.map(([x, z]) => [x, hf(x, z, y), z]), c); };
+          TLV = terLv(mx, mz); qUp(gk.get(mx, mz), P.map(([x, z]) => [x, hf(x, z, y), z]), c); TLV = 0; };
         for (const [o, kd] of LO) { const dsh = LDS[kd] || [4, 4];
           for (let x = 0; x < tot; x += dsh[0]) { const e1 = Math.min(x + dsh[1], tot), m = at((x + e1) / 2, o), mx = m[0], mz = m[1];
             if (e1 - x < 0.5 || nrDist(mx, mz) > FD || (isWater(mx, mz) && !r.deckY) || nrNear(mx, mz).dd < 3.5 || (nearDk(mx, mz) && deckOut([mx, mz]) < 0.3) || onOther(mx, mz, n) || nearTram(mx, mz, 1.6) || r.cr.some(c => Math.abs(c - (x + e1) / 2) < 3.5 + dsh[1] / 2)) continue;
@@ -2938,7 +2968,7 @@
     /* ---- OSM's walls, hedges, fences and railings within 150 m (ZD.street.barr: tools/zurich/street.py; before it, zurich.json's within 40 m): low
        stone walls, hedges, dark fences, railings of posts and rails; OSM's height where it has one ---- */
     let nBarr = 0;
-    { const SB = ZD.street && ZD.street.barr, BW = SB ? SB.map(b => [b[0], b[1], b.slice(2)]) : ZD.walls.map(([k, fl]) => [k, 0, fl]), WR = SB ? 150 : 40, RL = [0.3, 0.32, 0.32];
+    { const stD2 = [0.56, 0.54, 0.48], SB = ZD.street && ZD.street.barr, BW = SB ? SB.map(b => [b[0], b[1], b.slice(2)]) : ZD.walls.map(([k, fl]) => [k, 0, fl]), WR = SB ? 150 : 40, RL = [0.3, 0.32, 0.32];
       // the pieces [ax, az, bx, bz] of the line a-b at least 0.8 m behind the race's barriers (tried every ~0.5 m; the whole line where none
       // of it is nearer, nothing where its middle is)
       // (hedge: nor in the clipped hedges measured by the lake, drawn below in their own breadth)
@@ -2958,6 +2988,8 @@
           for (const [ax, az, bx, bz] of behindBar(pts[q], pts[q + 1], k === 2)) {
             const len = Math.hypot(bx - ax, bz - az); if (len < 0.6) continue;
             const mx = (ax + bx) / 2, mz = (az + bz) / 2, nn = nrNear(mx, mz); if (nrDist(mx, mz) > WR || inDeck(nn) || isWater(mx, mz) || onSideSt(mx, mz)) continue;
+            // (on a retaining wall's line: the wall and its railing are drawn below where they were measured, a hedge stands above them)
+            const tq = terF(mx, mz); TLV = 0; if (tq && tq[2] - tq[1] > 0.6 && Math.abs(tq[0]) < 1.8) { if (k !== 2) continue; TLV = 2; }
             const y = nrGround(mx, mz), ang = Math.atan2(bz - az, bx - ax), g = (k === 5 ? scenN : scen).get(mx, mz); drew = true;
             if (k === 2) { const hc = vary([0.15, 0.195, 0.115], R, 0.08), H = h0 || 1.2; if (nrDist(mx, mz) > (LOD.tier === 0 ? 45 : 65)) { box(g, mx, y - 0.2, mz, len + 0.3, H + 0.2, 1.0, ang, hc, [0.18, 0.232, 0.135], true); continue; }
               // (near the race a clipped hedge has a rounded section, its faces and its line not quite even, its leaves lighter and darker: every ~0.9 m)
@@ -2973,8 +3005,36 @@
             else box(g, mx, y - 0.4, mz, len + 0.2, (h0 || 1.0) + 0.4, 0.45, ang, [0.7, 0.67, 0.6], [0.78, 0.76, 0.72], true);
           }
         }
-        if (drew) nBarr++;
+        TLV = 0; if (drew) nBarr++;
       }
+      /* ---- the retaining walls of the streets above (ZD.ter): along the line where the ground is cut in two a face of stone blocks in courses, a coping and
+         an iron railing. Line and height are measured (swissALTI3D); the stone and the railing are an estimate: the aerial picture does not show the face,
+         the surface model nothing solid on the top ---- */
+      out.retain = [];
+      { const LOW = LOD.tier === 0, CH = LOW ? 1.5 : 0.75, BL = LOW ? 4.4 : 2.2, PO = LOW ? 5 : 2.5, G = API.NR.G, mid = (a, b, u) => a.map((v, q) => v + (b[q] - v) * u);
+        const along = (x, z) => { const i = nrNear(x, z).i; return i < 0 ? null : i * ds + (x - T.px[i]) * T.tx[i] + (z - T.pz[i]) * T.tz[i]; };
+        for (const [k, c] of TC) for (let t = 0; t < 2; t++) { if (!c[t]) continue;
+          const V = (t ? [k + 4097, k + 1, k + 4096] : [k, k + 4096, k + 1]).map(q => { const e = TN.get(q); return [G.x0 + Math.floor(q / 4096) * NRC, G.z0 + q % 4096 * NRC, e[1], e[2], e[0]]; }), X = [];
+          for (let q = 0; q < 3; q++) { const a = V[q], b = V[(q + 1) % 3]; if ((a[4] >= 0) !== (b[4] >= 0)) X.push(mid(a, b, a[4] / (a[4] - b[4]))); }
+          // from A to B: [x, z, foot, top]; n points to the road's side, s runs with the lap
+          let [A, B] = X, sa = along(A[0], A[1]), sb = along(B[0], B[1]); const len = Math.hypot(B[0] - A[0], B[1] - A[1]); if (len < 0.02) continue;
+          if (sa === null || sb === null || Math.abs(sb - sa) < len * 0.5) { sa = 0; sb = len; } if (sa > sb) { [A, B] = [B, A]; [sa, sb] = [sb, sa]; }
+          const dx = (B[0] - A[0]) / len, dz = (B[1] - A[1]) / len, F = V.find(v => v[4] < 0), w = (F[0] - A[0]) * -dz + (F[1] - A[1]) * dx >= 0 ? 1 : -1, nx = -dz * w, nz = dx * w, g = scen.get((A[0] + B[0]) / 2, (A[1] + B[1]) / 2);
+          const jmp = (A[3] - A[2] + B[3] - B[2]) / 2, pt = (u, y, o) => [A[0] + (B[0] - A[0]) * u + nx * o, y, A[1] + (B[1] - A[1]) * u + nz * o], foot = (u) => A[2] + (B[2] - A[2]) * u - 0.3, top = (u) => A[3] + (B[3] - A[3]) * u, ins = pt(0.5, top(0.5) - 1, -3);
+          if (jmp < 0.3) { g.quadO(pt(0, foot(0), 0), pt(1, foot(1), 0), pt(1, top(1), 0), pt(0, top(0), 0), stD2, ins); continue; }
+          out.retain.push([(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, (A[3] + B[3]) / 2, len]);
+          for (let r = Math.floor(Math.min(foot(0), foot(1)) / CH), r1 = Math.max(top(0), top(1)) / CH; r < r1; r++) { const off = r & 1 ? 0.5 : 0;
+            for (let q = Math.floor(sa / BL - off); (q + off) * BL < sb; q++) { const u0 = Math.max(0, ((q + off) * BL - sa) / (sb - sa)), u1 = Math.min(1, ((q + 1 + off) * BL - sa) / (sb - sa)); if (u1 - u0 < 1e-3) continue;
+              const b0 = Math.max(r * CH, foot(u0)), b1 = Math.max(r * CH, foot(u1)), t0 = Math.max(b0, Math.min((r + 1) * CH, top(u0))), t1 = Math.max(b1, Math.min((r + 1) * CH, top(u1))); if (t0 - b0 < 0.01 && t1 - b1 < 0.01) continue;
+              const h = crH(q, r, 211), e = crH(q, r, 212), v = (0.87 + 0.2 * h) * (0.84 + 0.16 * clamp((r + 0.5) * CH - foot(u0), 0, 2) / 2);   // (each stone its own tone, damp and darker by the foot)
+              g.quadO(pt(u0, b0, 0), pt(u1, b1, 0), pt(u1, t1, 0), pt(u0, t0, 0), [(0.58 + 0.07 * e) * v, (0.56 + 0.05 * e) * v, (0.5 + 0.03 * e) * v], ins); } }
+          const e = 0.06 / len, cA = top(0) + 0.24, cB = top(1) + 0.24, cop = [0.72, 0.7, 0.65];   // (the coping, 0.5 m wide)
+          g.quadO(pt(-e, cA - 0.3, 0.08), pt(1 + e, cB - 0.3, 0.08), pt(1 + e, cB, 0.08), pt(-e, cA, 0.08), [0.62, 0.6, 0.55], ins); g.quadUp(pt(-e, cA, 0.08), pt(1 + e, cB, 0.08), pt(1 + e, cB, -0.42), pt(-e, cA, -0.42), [cop, cop, cop, cop]);
+          if (jmp < 1) continue; const RL2 = [0.3, 0.32, 0.32], H = 0.95, gn = scenN.get((A[0] + B[0]) / 2, (A[1] + B[1]) / 2);
+          gn.quadO(pt(0, cA + H - 0.06, -0.12), pt(1, cB + H - 0.06, -0.12), pt(1, cB + H, -0.12), pt(0, cA + H, -0.12), RL2, ins); gn.quadUp(pt(0, cA + H, -0.12), pt(1, cB + H, -0.12), pt(1, cB + H, -0.18), pt(0, cA + H, -0.18), [RL2, RL2, RL2, RL2]);
+          if (!LOW) gn.quadO(pt(0, cA + H * 0.5, -0.14), pt(1, cB + H * 0.5, -0.14), pt(1, cB + H * 0.5 + 0.04, -0.14), pt(0, cA + H * 0.5 + 0.04, -0.14), RL2, ins);
+          for (let q = Math.ceil(sa / PO); q * PO < sb; q++) { const u = (q * PO - sa) / (sb - sa), y = top(u) + 0.2, d = 0.06 / len;   // (its posts: the two faces the camera behind the car can see)
+            gn.quadO(pt(u, y, -0.12), pt(u + d, y, -0.12), pt(u + d, y + H, -0.12), pt(u, y + H, -0.12), RL2, ins); gn.quadO(pt(u, y, -0.12), pt(u, y, -0.18), pt(u, y + H, -0.18), pt(u, y + H, -0.12), RL2, pt(u + d, y, -0.15)); } } }
       /* ---- the clipped hedges between the Utoquai and the lake (ZD.paint.hedges, measured on swisstopo's aerial picture and surface model): blocks 2-6 m
          deep right behind the rail, cut flat at 1.1-1.7 m, where OSM has one line; their leaves lighter and darker as the other hedges' ---- */
       out.hedges = [];
@@ -3138,8 +3198,19 @@
         for (let k = 0; k < 3; k++) { const a = P[k], b = P[(k + 1) % 3], f = (x, z) => ((b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0])) * w, f0 = f(e[0], e[1]), f1 = f(e[4], e[5]);
           if (f0 < 0 && f1 < 0) return false; if (f0 < 0) s0 = Math.max(s0, f0 / (f0 - f1)); else if (f1 < 0) s1 = Math.min(s1, f0 / (f0 - f1)); }
         return s1 - s0 > 1e-3; };
+      // (beside a retaining wall: the height and the ground's normal of a node at one of its two levels)
+      const terH = (i, j, lv) => { const e = TN.get(i * 4096 + j); return e ? e[lv] : nrGH(i, j); };
+      const terN = (i, j, lv) => { const nx = (terH(i - 1, j, lv) - terH(i + 1, j, lv)) / (2 * NRC), nz = (terH(i, j - 1, lv) - terH(i, j + 1, lv)) / (2 * NRC), l = Math.hypot(nx, 1, nz); return [nx / l, 1 / l, nz / l]; };
       const tileG = (i, j, st) => { const g = nrTileGeo(i, j, st), at = g.attributes, A = at.position.array, I = g.index.array, K = [], NV = [], n0 = A.length / 3; let cut = false;
+        const nV = st === 1 ? Math.round(Math.sqrt(n0)) : 0, i0 = i * (nV - 1), j0 = j * (nV - 1), eV = []; let ter = false;
+        if (nV && TC.size) for (let m = 0; m < n0; m++) { const a = i0 + m % nV, b = j0 + Math.floor(m / nV), e = TN.get(a * 4096 + b); eV.push(e); if (e) { ter = true; at.normal.array.set(terN(a, b, e[0] >= 0 ? 2 : 1), m * 3); } }
         for (let k = 0; k < I.length; k += 3) { const ya = A[I[k] * 3 + 1], yb = A[I[k + 1] * 3 + 1], yc = A[I[k + 2] * 3 + 1]; if (Math.max(ya, yb, yc) <= LAKE - 0.4) { cut = true; continue; }
+          if (ter) { const M = [I[k], I[k + 1], I[k + 2]], E = M.map(m => eV[m]);
+            if (E[0] && E[1] && E[2] && !((E[0][0] >= 0) === (E[1][0] >= 0) && (E[0][0] >= 0) === (E[2][0] >= 0))) { cut = true;
+              for (const lv of [1, 2]) { const V = M.map((m, q) => [A[m * 3], E[q][lv], A[m * 3 + 2], ...terN(i0 + m % nV, j0 + Math.floor(m / nV), lv), 1, 1, 1, at.uv.array[m * 2], at.uv.array[m * 2 + 1]]), Q = [];
+                for (let q = 0; q < 3; q++) { const r = (q + 1) % 3, fa = E[q][0], fb = E[r][0], ia = (fa >= 0) === (lv === 2); if (ia) Q.push(V[q]); if ((fa >= 0) !== (fb >= 0)) { const u = fa / (fa - fb); Q.push(V[q].map((c, w) => c + (V[r][w] - c) * u)); } }
+                const b0 = n0 + NV.length; NV.push(...Q); for (let q = 1; q + 1 < Q.length; q++) K.push(b0, b0 + q, b0 + q + 1); }
+              continue; } }
           let ES = null;
           if (st === 1 && Math.min(ya, yb, yc) < LAKE - 0.2) { const P = [0, 1, 2].map(q => [A[I[k + q] * 3], 0, A[I[k + q] * 3 + 2]]), x0 = Math.floor(Math.min(P[0][0], P[1][0], P[2][0]) / 8), x1 = Math.floor(Math.max(P[0][0], P[1][0], P[2][0]) / 8), z0 = Math.floor(Math.min(P[0][2], P[1][2], P[2][2]) / 8), z1 = Math.floor(Math.max(P[0][2], P[1][2], P[2][2]) / 8);
             for (let u = x0; u <= x1; u++) for (let v = z0; v <= z1; v++) for (const e of QH.get(u + ',' + v) || []) if (!(ES && ES.includes(e)) && crossT(e, P)) (ES = ES || []).push(e); }
