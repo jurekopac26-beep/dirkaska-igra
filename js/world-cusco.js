@@ -481,7 +481,7 @@
       const px = cx + dx * r * 0.6, py = cy + y * r * sy * 0.7, pz = cz + dz * r * 0.6, e = r * (0.8 + R() * 0.3), f = e * sy * 0.95, l = 0.5 * (y + 0.25);
       const V = [[-1, 1], [1, 1], [0, -1]].map(([u, v]) => [px + ux * e * u - dx * e * l * v, py + f * v * (1 - 0.3 * Math.abs(l)), pz + uz * e * u - dz * e * l * v]);
       const N = V.map(p => { const q = [(p[0] - cx) / r, (p[1] - cy) / (r * sy) + 0.35, (p[2] - cz) / r]; if (os) { q[0] = q[0] * 0.35 + p[0] / os[1]; q[1] = (q[1] * 0.35 + 0.45 * (p[1] - os[0]) / os[2] + 0.3) * 2.4; q[2] = q[2] * 0.35 + p[2] / os[1]; } const m = Math.hypot(q[0], q[1], q[2]) || 1; return q.map(w => w / m); });   // (2.4: a crown is drawn that much taller than wide)
-      const C = V.map(p => { const q = clamp((p[1] - cy) / (r * sy) * 0.4 + 0.55, 0, 1), w = os ? 0.5 + 0.4 * q + 0.48 * Math.min(1, Math.hypot(p[0], p[2]) / os[1]) + 0.22 * clamp((p[1] - os[0]) / os[2], -1, 1) : 0.72 + 0.68 * q; return [col[0] * w * (1 + 0.1 * q), col[1] * w, col[2] * w * (1 - 0.1 * q)]; });
+      const C = V.map(p => { const q = clamp((p[1] - cy) / (r * sy) * 0.4 + 0.55, 0, 1), w = os ? 0.5 + 0.4 * q + 0.48 * Math.min(1, Math.hypot(p[0], p[2]) / os[1]) + 0.22 * clamp((p[1] - os[0]) / os[2], -1, 1) : 0.72 + 0.68 * q; const e = os ? 0.04 : 0.1; return [col[0] * w * (1 + e * q), col[1] * w, col[2] * w * (1 - e * q)]; });
       const u0 = (k % 4) * 0.125 + 0.003, u1 = u0 + 0.119, v1 = grm ? 0.245 : 0.745, v0 = grm ? 0.006 : 0.506;
       g.triON(V[0], V[1], V[2], N[0], N[1], N[2], [cx, cy, cz], C[0], C[1], C[2], [u0, v1], [u1, v1], [(u0 + u1) / 2, v0]); }
   }
@@ -497,14 +497,14 @@
   }
   // a tussock of ichu on its foot (x, y, z), h its height: blades in a ring, bent outwards; the ground's own colour there, half way to straw, dark at the foot
   function ichu(ctx, g, x, y, z, h, R, n) {
-    const t = ctx.gColAt(x, z), a0 = R() * 6.2832, k = 1.25 + 0.3 * R(), s = 0.45 + 0.4 * R(), c = [0.76, 0.7, 0.54].map((q, i) => lerp(t[i] * k, q, s)), f = [c[0] * 0.46, c[1] * 0.5, c[2] * 0.44];
+    const t = ctx.gColAt(x, z), a0 = R() * 6.2832, k = 1.25 + 0.3 * R(), s = 0.5 + 0.5 * R(), c = [0.84, 0.755, 0.54].map((q, i) => lerp(t[i] * k, q, s)), f = [c[0] * 0.46, c[1] * 0.5, c[2] * 0.44];
     for (let e = 0; e < n; e++) { const a = a0 + (e + 0.6 * (R() - 0.5)) * 6.2832 / n, l = h * (0.85 + 0.4 * R()), o = 0.35 + 0.5 * R(), w = l * (0.55 + 0.2 * R()), X = Math.cos(a), Z = Math.sin(a), u = (R() < 0.5 ? 0 : 0.125) + 0.003, P = [x + X * Math.sin(o) * l, y + Math.cos(o) * l, z + Z * Math.sin(o) * l], N = [X * 0.45, 0.89, Z * 0.45];
       g.triON([P[0] - Z * w, P[1], P[2] + X * w], [P[0] + Z * w, P[1], P[2] - X * w], [x, y, z], N, N, N, [x + X * 3, y - 2, z + Z * 3], c, c, f, [u, 0.495], [u + 0.119, 0.495], [u + 0.0595, 0.2575]); }
   }
   let EVK = null, SENCA = 0, EVN = null; const MESTA = [], RASTE = [];   // (the tree's shape, for which tier; the places of the build that is running, and those still planted after the world's thinning)
   function evkalipt() {   // unit height; x and z are scaled by the crown's width
     if (EVK && EVN === NIZKA) return EVK;
-    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), siva = [0.68, 0.68, 0.64], list = [0.35, 0.39, 0.22], sivo = [0.355, 0.405, 0.25];
+    const g = new API.GB(), L = new API.GB(true), M = new API.GB(true), R = rng(8821), siva = [0.68, 0.68, 0.64], list = [0.355, 0.39, 0.305], sivo = [0.365, 0.405, 0.335];
     // the trunk thins out from a wide foot; brown and furrowed below, smooth and pale above
     const deblo = (a, b, p, q, n, c, d) => { const P = (o, r, t) => [o[0] + Math.cos(t) * r, o[1], o[2] + Math.sin(t) * r], N = (t) => [Math.cos(t), 0, Math.sin(t)], m = a.map((u, i) => (u + b[i]) / 2);
       for (let k = 0; k < n; k++) { const t = k / n * 6.2832, u = (k + 1) / n * 6.2832; g.quadON(P(a, p, t), P(a, p, u), P(b, q, u), P(b, q, t), N(t), N(u), N(u), N(t), m, c, c, d, d); } };
@@ -532,7 +532,7 @@
   evkalipt.mat = (cut) => razno(obeStrani(API.ouCutMat(new THREE.MeshLambertMaterial({ map: listTex(), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }), cut)), 'cuList');
   evkalipt.sence = (root, mat) => { const d = razno(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: listTex(), alphaTest: 0.4 }), 'cuSenca'); root.traverse(m => { if (m.material !== mat) return; const g = m.geometry; m.customDepthMaterial = d;
     g.setDrawRange(0, SENCA); m.onBeforeRender = () => g.setDrawRange(0, Infinity); m.onAfterRender = () => g.setDrawRange(0, SENCA); }); };   // (the shadow from the trunk and a third of the leaves: half the vertices of the woods)
-  evkalipt.ton = (a, b, c) => { const q = b * b, v = 0.84 + 0.32 * (a - Math.floor(a)); return [v * lerp(1.1, 0.86, q), v * lerp(1.04, 0.99, q), v * lerp(0.82, 1.14, q) * (0.95 + 0.1 * c)]; };   // (from olive to the blue-grey of the young ones)
+  evkalipt.ton = (a, b, c) => { const q = b * b, v = 0.84 + 0.32 * (a - Math.floor(a)); return [v * lerp(1.06, 0.88, q), v * lerp(1.03, 0.99, q), v * lerp(0.9, 1.14, q) * (0.95 + 0.1 * c)]; };   // (from a greyish olive to the blue-grey of the young ones)
   World.ext.cuscoEvkalipt = evkalipt;   // (the tree rows: world-cusco-realizem.js)
   function nasadi(ctx, NAS) {   // 12–20 m (assumed: no source gives the height at Cusco), the crown a good third of it
     const { out, root } = ctx, H = API.rpHash, mat = API.ownRnd(() => evkalipt.mat(out.dyn.ouCut)), tk = API.ownRnd(() => new API.IChunks(evkalipt(), mat, 96));
@@ -608,7 +608,7 @@
       for (let k = 0, n = NIZKA ? 4 : 7; k < n; k++) { const [x, z] = at((R() - 0.5) * 15, (R() - 0.5) * 10), r = 0.5 + R() * R() * 0.65, q = 0.85 + R() * 0.3, y = vrGround(x, z), visok = k === 0 && v > 0.45; if (!prosto(x, z, 2 + r) || drevo(x, z, 1.5)) continue;
         const g = ch.get(x, z), gg = ctx.scen.get(x, z);
         if (visok) {   // a queuña: crooked red-brown stems from one foot, on them flat dense clumps of small dark leaves, lit as one crown
-          const h = 2.3 + R(), t0 = R() * 6.2832, lub = [0.36, 0.25, 0.185], m = NIZKA ? 3 : 7, ro = NIZKA ? 1.02 : 0.72, E = [x + 0.28 * Math.cos(t0), y + 0.42 * h, z + 0.28 * Math.sin(t0)], os = [y + 0.78 * h, 1.5, 0.45 * h];
+          const h = 2.3 + R(), t0 = R() * 6.2832, lub = [0.34, 0.25, 0.19], m = NIZKA ? 3 : 7, ro = NIZKA ? 1.02 : 0.72, E = [x + 0.28 * Math.cos(t0), y + 0.42 * h, z + 0.28 * Math.sin(t0)], os = [y + 0.78 * h, 1.5, 0.45 * h];
           const prem = { triON: (A, Q, C, na, nb, nc, o, ...p) => g.triON(...[A, Q, C].map(e => [e[0] + x, e[1], e[2] + z]), na, nb, nc, [o[0] + x, o[1], o[2] + z], ...p) };   // (kepa lights a crown round the axis 0, 0)
           for (let e = 0; e < m; e++) { const b = t0 + 2.4 * e, d = e ? 0.5 + 0.65 * Math.sqrt(e / m) : 0.15, P = [x + Math.cos(b) * d, y + h * (1 - 0.44 * e / m + 0.1 * (R() - 0.5)), z + Math.sin(b) * d], rr = ro * (0.85 + 0.3 * R());
             if (NIZKA || e < 5) API.ouRod(gg, NIZKA || e > 3 ? [x, y - 0.2, z] : E, P, NIZKA ? 0.1 : 0.055, lub, 4); if (NIZKA || e < 3) jedro(P[0], P[1] - 0.05, P[2], rr * 0.62, rr * 0.34, [0.17, 0.19, 0.125]);
@@ -751,8 +751,8 @@
     cuT = mix( cuT, mix( texture2D( uCuT, vCuP.xy * 0.1 ), texture2D( uCuT, vCuP.zy * 0.1 ), smoothstep( 0.35, 0.65, abs( vCuN.x ) / ( abs( vCuN.x ) + abs( vCuN.z ) + 1e-4 ) ) ).rgb * 2.0, cuB );`)}
     float cuL = dot( cuT, vec3( 0.3, 0.59, 0.11 ) ) - 1.0, cuG = smoothstep( 0.0, 0.05, vColor.g - 0.5 * ( vColor.r + vColor.b ) ) * ( 1.0 - uCuZ );   // (cuL: the lit tips and the dark feet, so that an edge runs along the tufts; cuG: how green the place is)
     float cuS = smoothstep( -0.02, 0.2, cuN.r + 0.5 * cuM.r + 0.12 * cuL ), cuV = smoothstep( 0.02, 0.24, cuN.g + 0.5 * cuM.g - 0.12 * cuL ), cuE = smoothstep( 0.17, 0.27, 0.5 * cuN.b + 0.8 * cuM.b - 0.3 * cuL );
-    vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.0 ), vec3( 1.1, 1.05, 0.95 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.91, 0.96, 0.86 ), cuV * ( 0.3 + 0.7 * cuG ) );
-    cuC = mix( cuC * mix( vec3( 1.0 ), vec3( 1.16, 1.08, 0.9 ), cuB ), mix( vec3( 0.5, 0.445, 0.355 ), vec3( 0.58, 0.48, 0.375 ), cuB ) * ( 0.5 + 0.5 * cuT ), mix( cuE * 0.55, 0.9 * smoothstep( -0.16, 0.06, 0.6 * cuN.b + 0.7 * cuM.b - 0.25 * cuL ), cuB ) );   // (on a bank mostly bare red-brown earth, tongues of turf in it)
+    vec3 cuC = diffuseColor.rgb * cuT * mix( vec3( 1.05, 1.0, 0.84 ), vec3( 1.0 ), smoothstep( -0.4, 0.1, cuL ) ) * mix( vec3( 1.0 ), vec3( 1.06, 1.035, 0.96 ), cuS * ( 0.5 + 0.5 * cuG ) ) * mix( vec3( 1.0 ), vec3( 0.95, 0.975, 0.91 ), cuV * ( 0.3 + 0.7 * cuG ) );   // (the dark feet a little warmer, or the final grading turns them blue)
+    cuC = mix( cuC * mix( vec3( 1.0 ), vec3( 1.16, 1.08, 0.9 ), cuB ), mix( vec3( 0.49, 0.455, 0.355 ), vec3( 0.58, 0.48, 0.375 ), cuB ) * ( 0.5 + 0.5 * cuT ), mix( cuE * 0.35, 0.9 * smoothstep( -0.16, 0.06, 0.6 * cuN.b + 0.7 * cuM.b - 0.25 * cuL ), cuB ) );   // (on a bank mostly bare red-brown earth, tongues of turf in it)
     diffuseColor.rgb = mix( diffuseColor.rgb, cuC, cuK );
   }`;
   function tla(out) {
