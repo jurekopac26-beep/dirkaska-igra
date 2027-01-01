@@ -8337,7 +8337,7 @@ const Core = (function () {
   // Only parts of the car's own body (no mesh, no material, no draw call of their own); pogoj: an element only on these categories
   const VIDEZI = [
     { krilo: 11, aero: 11, platisca: 12, sc: 0xf5f5f0 },
-    { krilo: 2, zarometi: 5, platisca: 6 },
+    { krilo: 14, zarometi: 5, platisca: 6 },
     { relijske_luci: 5, krilo: 6, aero: 3, maska: 2, platisca: 3, sc: 0xf2c230 },
     { krilo: 9, hauba: 10, platisca: 15 },
     { krilo: 3, maska: 6, zarometi: 4, platisca: 5 },
