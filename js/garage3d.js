@@ -2861,7 +2861,7 @@ const Garage3D = (function () {
     if (M.stats.drift >= 8 && (d === 'R' || d === 'A' && (M.driftDR || P && P.pwr >= 0.1))) on.push('drift');
     return on;
   }
-  const BIG = { w: 1440, h: 400, x: 0.95, y: 0.75, W: 7.2, H: 2.0, mid: 0.43 };   // (its picture; its place on the wall; mid: the middle of what is drawn, the desk's monitors and the roof of the car on the table stand before its lower edge)
+  const BIG = { w: 1440, h: 400, x: 0.95, y: 1.0, W: 7.2, H: 2.0, mid: 0.43 };   // (its picture; its place on the wall: as high as a wide 16:9 window still shows its first line, so that a tall car's roof hides less of it; mid: the middle of what is drawn, a roof's rack stands before its lower edge)
   const bigKey = (cv) => carKey(cv.spec) + '|' + (typeof Lang !== 'undefined' ? Lang.cur : '');
   function bigStep(all) {
     const J = big && big.job; if (!J) return;
