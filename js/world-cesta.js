@@ -553,6 +553,7 @@ if ( uCeV.x > 0.01 ) {
      docs/cesta-razpoke-barva.md; the wheel track (2 x 0.78 m) is a car's ---- */
   const PROD = { killar: [1.2], tapini: [1.1, 1, 1, 1.7], krasnahorka: [0.9], katu: [0.85], kildare: [0.65], pikesg: [0.55, 1.3, 0.6] };   // (potholes; the road's tone against its picture's: Pikes' own shader paints it 1.3 times as bright; the tracks' strength: Pikes has its own ruts too; the washboard's and the lumps' strength: Tapini's own mud lies over the middle and dims them)
   const PR_L = 12.8, PR_W = 6.4; let PRT = null;
+  if (World.api && World.api.sync) World.api.sync.push((other) => { if (other && PRT) { PRT.dispose(); PRT = null; } });   // (2 MB, and as much on the graphics card: let go when another track is built)
   function prodTex() {
     if (PRT) return mip(PRT);
     const q = 0.0125, X = Math.round(PR_L / q), Y = Math.round(PR_W / q), D = new Uint8Array(X * Y * 4), R = Core.rng(71226), u = (a, b) => a + (b - a) * R();

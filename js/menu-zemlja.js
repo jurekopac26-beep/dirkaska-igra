@@ -366,7 +366,7 @@ window.MenuZemlja = (function () {
     el.addEventListener('pointerdown', (e) => {
       if (!R || e.target.closest('.zem-sq')) return;
       const p = pos(e); R.pts.set(e.pointerId, p);
-      if (R.pts.size === 1) R.drag = { x: p[0], y: p[1], t: performance.now(), moved: 0, target: e.target, last: performance.now() };
+      if (R.pts.size === 1) R.drag = { x: p[0], y: p[1], t: e.timeStamp, moved: 0, target: e.target, last: performance.now() };
       if (R.pts.size === 2) { const [a, b] = [...R.pts.values()]; R.pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]), z0: R.d }; if (R.drag) R.drag.moved = 99; }
       R.fly = null; R.vlat = R.vlon = 0; hideHint();
     });
@@ -390,7 +390,7 @@ window.MenuZemlja = (function () {
         const g = R.drag; R.drag = null; R.upAt = [e.clientX, e.clientY];
         if (performance.now() - g.last > 80) R.vlat = R.vlon = 0;   // (held still before letting go: no glide)
         kick();
-        if (e.type === 'pointerup' && g.moved < 8 && performance.now() - g.t < 400) {
+        if (e.type === 'pointerup' && g.moved < 8 && e.timeStamp - g.t < 400) {   // (by the finger's own times, not when a busy page came to them: on a slow phone a short tap was taken for a long hold and did nothing)
           R.vlat = R.vlon = 0;
           const m = g.target.closest && g.target.closest('[data-t], [data-c]');
           if (m) { o.click(); if (m.dataset.t) dropClick(); pickMark(m.classList.contains('zp') ? nearPin(g.x, g.y, 26) || m : m); } else tapAt(g.x, g.y);
