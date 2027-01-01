@@ -492,9 +492,9 @@
   }
   // Upright growth of the verge (P18, first round): a 512 px atlas of four rows of two clumps, 256 x 128 px each, the foot closed, the top loose. Rows from the
   // top: 0 fresh grass, 1 herbs with leaves on stems, 2 tall grass gone to seed, half dry, 3 ferns. r light, g leaf or gap, b tone (0 warm, 1 blue)
-  let eTrvT = null;
+  const eTrvT = [];   // (LOW's own, the other levels')
   function eTravaTex() {
-    if (eTrvT) return eTrvT;
+    const lo = LOD.tier > 0 ? 1 : 0; if (eTrvT[lo]) return eTrvT[lo];
     const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), R = rng(9981), by = (v) => Math.round(clamp(v, 0, 1) * 255);
     g.fillStyle = 'rgb(108,0,128)'; g.fillRect(0, 0, n, n);
     const ink = (v, h) => { g.fillStyle = 'rgb(' + by(v) + ',255,' + by(h) + ')'; g.beginPath(); };
@@ -502,7 +502,16 @@
     const blade = (x, y, l, s, w, v, h) => { let a = x, b = y, d = w;   // (l high, its tip s to the side, 2 w wide at the foot; lighter towards the tip)
       for (let j = 1; j <= 5; j++) { const t = j / 5, p = x + s * t * t, q = y - l * (t - 0.1 * t * t * Math.min(1, Math.abs(s) / 40)), e = w * Math.pow(1.02 - t, 0.6); ink(v * (0.34 + 0.66 * t), h); g.moveTo(a - d, b + 0.8); g.lineTo(a + d, b + 0.8); g.lineTo(p + e, q); g.lineTo(p - e, q); g.fill(); a = p; b = q; d = e; } return [a, b]; };
     const foot = (x0, y0, hh) => { for (let k = 0; k < 46; k++) { const u = (k + 0.5) / 23 - 1; blade(x0 + 128 + u * 112, y0 + 127, hh * (1 - 0.72 * u * u) * (0.7 + R() * 0.6), (R() - 0.5) * 14, 5, 0.2, 0.55); } };   // (the closed dark foot)
-    for (let m = 0; m < 2; m++) { const x0 = m * 256, at = () => (R() + R() - 1) * (m ? 0.96 : 0.9);
+    // (LOW: the same four from above, in each cell a clump of four small plants, each a star of blades, leaves or fronds, for the tufts there, see eRobGeo)
+    if (!LOD.tier) for (let m = 0; m < 32; m++) { const k = m >> 3, x0 = ((m >> 2) & 1) * 256, a0 = (m & 3) * 1.57 + R(), d0 = (m & 3 ? 34 : 12) + 20 * R(), r0 = (116 - d0) * (0.72 + 0.28 * R()) / 116;
+      const star = (N, fn) => { for (let i = 0; i < N; i++) { g.save(); g.rotate(i * 2.4 + R() * 0.6); fn(i / N); g.restore(); } };
+      g.save(); g.beginPath(); g.rect(x0, k * 128, 256, 128); g.clip(); g.translate(x0 + 128, k * 128 + 64); g.scale(1, 0.5); g.translate(Math.cos(a0) * d0, Math.sin(a0) * d0); g.scale(r0, r0);
+      star(14, () => blade(0, 0, 50 + R() * 40, 0, 10, 0.16, 0.5));
+      if (k === 1) star(46, (t) => leaf(0, -92 * (1 - 0.8 * t) * (0.5 + 0.5 * R()), -Math.PI / 2 + (R() - 0.5) * 1.5, 11 + R() * 8, 6 + R() * 4, 0.24 + 0.46 * t + (R() - 0.5) * 0.24, 0.3 + R() * 0.45));
+      else if (k === 3) star(9, (t) => { const l = 78 + R() * 38, s = (R() - 0.5) * 50, v = 0.3 + 0.36 * R(), h = 0.35 + R() * 0.3; for (let j = 2; j <= 11; j++) { const q = j / 11, b = 15 * Math.pow(1.05 - q, 0.6); for (const e of [-1, 1]) leaf(s * q * q, -l * q, -Math.PI / 2 + e * 1.1, b, 4.5, v * (0.6 + 0.45 * q) * (e < 0 ? 1.16 : 0.8), h); } });
+      else star(k ? 34 : 42, (t) => blade(0, 0, 40 + 76 * R(), (R() - 0.5) * 60, 3.4 + R() * 2.6, 0.26 + 0.44 * t + (R() - 0.5) * 0.26, k && R() < 0.55 ? 0.2 : 0.35));
+      g.restore(); }
+    else for (let m = 0; m < 2; m++) { const x0 = m * 256, at = () => (R() + R() - 1) * (m ? 0.96 : 0.9);
       foot(x0, 0, 42);
       for (let k = 0; k < 170; k++) { const u = at(), l = (30 + 84 * Math.pow(R(), 0.8)) * (1 - 0.58 * u * u) * (1.06 - 0.3 * k / 170); blade(x0 + 128 + u * 116, 127, l, (u * 16 + (R() - 0.5) * 50) * l / 80, 1.5 + R() * 1.3, 0.3 + 0.55 * k / 170 + (R() - 0.5) * 0.24, 0.3 + (R() - 0.5) * 0.4); }
       foot(x0, 128, 50);
@@ -514,7 +523,7 @@
       foot(x0, 384, 30);
       for (let k = 0; k < 13; k++) { const u = (k % 2 ? 1 : -1) * (k + 0.5) / 13, s = u * 96 + (R() - 0.5) * 16, l = (96 - 44 * Math.abs(u)) * (0.8 + R() * 0.26), x = x0 + 128 + u * 26, v = 0.42 + 0.42 * R(), h = 0.35 + R() * 0.3;   // (a frond arching over, its leaflets in pairs)
         for (let j = 2; j <= 20; j++) { const t = j / 20, p = x + s * t * t, q = 511 - l * Math.sin(t * 1.75) / Math.sin(1.571), d = Math.atan2(-l * Math.cos(t * 1.75) * 1.75, 2 * s * t), b = 9.5 * Math.pow(Math.sin(Math.min(1, t * 1.25 + 0.05) * 1.571), 0.8) * Math.pow(1.04 - t, 0.55); for (const e of [-1, 1]) leaf(p, q, d + e * 1.2, b, 1.9, v * (0.62 + 0.4 * t) * (e < 0 ? 1.1 : 0.86), h); } } }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eTrvT = t);
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return (eTrvT[lo] = t);
   }
   let eLisT = null;
   // Dead leaves, twigs and grit along the edge of the asphalt: two strips of 6 x 1.2 m (q 0 on the asphalt, 1 in the grass); r light, g how long a bit stays where there is less of it, b tone (0 dark and wet, 1 straw)
@@ -582,11 +591,11 @@
     m.customProgramCacheKey = () => 'ellaList' + RL; return m;
   }
   function eTravaMat(cut) {   // that growth: both faces lit from above like the ground under them; farther off than its own range (eRv: row of the atlas, metres) a tuft sinks into the ground
-    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eTravaTex(), side: THREE.DoubleSide }), cut), pre = m.onBeforeCompile, k = LOD.tier > 0 ? 'ellaRob' : 'ellaRobN';
+    const m = ouCutMat(new THREE.MeshLambertMaterial({ vertexColors: true, map: eTravaTex(), side: LOD.tier > 0 ? THREE.DoubleSide : THREE.FrontSide }), cut), pre = m.onBeforeCompile, k = LOD.tier > 0 ? 'ellaRob' : 'ellaRobN';
     m.onBeforeCompile = (sh, r) => {
       pre(sh, r); sh.uniforms.eSpr = { value: eAni(eTravaTex()) };
-      sh.vertexShader = '#undef DOUBLE_SIDED\nattribute vec2 eRv;\nuniform vec3 ouCam;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.y = ( 3.0 - eRv.x + 0.008 + 0.925 * vUv.y ) * 0.25;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y *= 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );');
+      sh.vertexShader = '#undef DOUBLE_SIDED\nattribute vec2 eRv;\nuniform vec3 ouCam;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\nvUv.y = ( 3.0 - eRv.x + 0.008 + 0.925 * vUv.y ) * 0.25;' + (LOD.tier > 0 ? '' : '\nvUv.x += 0.5 * step( 0.5, fract( instanceMatrix[ 3 ].x * 3.7 ) );'))
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat eS = 1.0 - smoothstep( 0.72, 1.0, distance( instanceMatrix[ 3 ].xyz, ouCam ) / eRv.y );\ntransformed.y = transformed.y * eS' + (LOD.tier > 0 ? '' : ' - 0.7 * ( 1.0 - eS )') + ';');
       sh.fragmentShader = '#undef DOUBLE_SIDED\nuniform sampler2D eSpr;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace('#include <color_fragment>', [
         '#include <color_fragment>',
         'vec3 esT = texture2D( eSpr, vUv ).rgb;',
@@ -596,10 +605,12 @@
     };
     m.customProgramCacheKey = () => k; return m;
   }
-  function eRobGeo() {   // one tuft, 1 m wide and high: three cards round its middle (LOW: two broader ones, its time goes by the number of triangles), leaning out a little, so that it has no bare axis from above
-    const g = new THREE.BufferGeometry(), pos = [], uv = [], col = [], nor = [], ix = [], [nk, tu, br] = LOD.tier > 0 ? [3, Math.PI / 1.5, 1] : [2, 2.3, 1.2];
-    for (let j = 0; j < nk; j++) { const a = j * tu + 0.2, dx = Math.cos(a), dz = Math.sin(a);
-      for (let q = 0; q < 4; q++) { const s = (q & 1) - 0.5, h = q >> 1, e = s * br * (h ? 1 : 0.8), o = 0.06 + 0.42 * h, v = h ? 1.1 : 0.8; pos.push(dx * e - dz * o, h, dz * e + dx * o); nor.push(0, 1, 0); col.push(v, v, v); uv.push((j % 2) * 0.5 + 0.25 + s * (j > 1 ? -0.49 : 0.49), h); }
+  function eRobGeo() {   // one tuft, 1 m wide and high: three cards round its middle, leaning out a little, so that it has no bare axis from above; LOW: a low umbrella with the plants seen from above (4 triangles, its time goes by their number)
+    const g = new THREE.BufferGeometry(), pos = [], uv = [], col = [], nor = [], ix = [];
+    if (!LOD.tier) for (let j = 0; j < 5; j++) { const a = j * Math.PI / 2 - Math.PI / 4, x = j < 4 ? Math.cos(a) * Math.SQRT1_2 : 0, z = j < 4 ? Math.sin(a) * Math.SQRT1_2 : 0, v = j < 4 ? 0.74 : 1.02;
+      pos.push(x * 1.25, j < 4 ? -0.15 : 0.85, z * 1.25); nor.push(x, 1, z); col.push(v, v, v); uv.push(0.25 + x * 0.49, 0.5 + z); if (j < 4) ix.push(4, (j + 1) % 4, j); }
+    else for (let j = 0; j < 3; j++) { const a = j * Math.PI / 1.5 + 0.2, dx = Math.cos(a), dz = Math.sin(a);
+      for (let q = 0; q < 4; q++) { const s = (q & 1) - 0.5, h = q >> 1, e = s * (h ? 1 : 0.8), o = 0.06 + 0.42 * h, v = h ? 1.1 : 0.8; pos.push(dx * e - dz * o, h, dz * e + dx * o); nor.push(0, 1, 0); col.push(v, v, v); uv.push((j % 2) * 0.5 + 0.25 + s * (j > 1 ? -0.49 : 0.49), h); }
       ix.push(j * 4, j * 4 + 1, j * 4 + 3, j * 4, j * 4 + 3, j * 4 + 2); }
     for (const [k, a, n] of [['position', pos, 3], ['normal', nor, 3], ['color', col, 3], ['uv', uv, 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); g.setIndex(ix); return g;
   }
