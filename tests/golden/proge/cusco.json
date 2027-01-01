@@ -154,11 +154,11 @@
  "world": {
   "cusco": {
    "meshes": 591,
-   "verts": 1242980,
+   "verts": 1243013,
    "instances": 2318,
    "props": 125,
    "crowd": 126,
-   "world": "1053efb6",
+   "world": "1b6f2060",
    "propsHash": "71a91174",
    "floor": "3a6600b0/6580",
    "groups": {
@@ -174,8 +174,8 @@
     "tyremarks:MeshBasicMaterial": "cb12855c",
     "roadwear:MeshLambertMaterial": "6eafa78c",
     "-:MeshBasicMaterial": "a35e03a7",
-    "parkirani-blizu:MeshPhongMaterial": "8731bdd0",
-    "parkirani-dalec:MeshPhongMaterial": "d81c12b7",
+    "parkirani-blizu:MeshPhongMaterial": "ea2a4eff",
+    "parkirani-dalec:MeshPhongMaterial": "371d2a0c",
     "dolina:MeshLambertMaterial": "9762b29f"
    }
   }

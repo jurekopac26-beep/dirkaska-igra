@@ -154,11 +154,11 @@
  "world": {
   "tuzla": {
    "meshes": 967,
-   "verts": 1144263,
+   "verts": 1145484,
    "instances": 7085,
    "props": 110,
    "crowd": 52,
-   "world": "430c773e",
+   "world": "9acb5209",
    "propsHash": "9854d0bc",
    "floor": "c42aa074/10696",
    "groups": {
@@ -187,8 +187,8 @@
     "podrast-trava:MeshLambertMaterial": "b2bd3f61",
     "zaslon-okvir:MeshLambertMaterial": "4503c7e7",
     "zaslon-slika:MeshBasicMaterial": "8f78e66f",
-    "parkirani-blizu:MeshPhongMaterial": "a24eddae",
-    "parkirani-dalec:MeshPhongMaterial": "78de9537"
+    "parkirani-blizu:MeshPhongMaterial": "9b17d272",
+    "parkirani-dalec:MeshPhongMaterial": "f7a9593"
    }
   }
  }

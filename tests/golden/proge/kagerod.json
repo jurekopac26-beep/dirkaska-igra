@@ -154,11 +154,11 @@
  "world": {
   "kagerod": {
    "meshes": 386,
-   "verts": 493775,
+   "verts": 493992,
    "instances": 2861,
    "props": 61,
    "crowd": 33,
-   "world": "e49814a8",
+   "world": "6b1e33db",
    "propsHash": "6bb17ae0",
    "floor": "58b82de5/4116",
    "groups": {
@@ -188,8 +188,8 @@
     "podrast-grmi:MeshLambertMaterial": "49867777",
     "zaslon-okvir:MeshLambertMaterial": "95efd062",
     "zaslon-slika:MeshBasicMaterial": "18aade5f",
-    "parkirani-blizu:MeshPhongMaterial": "9302b767",
-    "parkirani-dalec:MeshPhongMaterial": "7fbbba42"
+    "parkirani-blizu:MeshPhongMaterial": "1cf5661d",
+    "parkirani-dalec:MeshPhongMaterial": "3b4e448e"
    }
   }
  }

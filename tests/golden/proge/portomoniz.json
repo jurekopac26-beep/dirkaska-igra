@@ -154,11 +154,11 @@
  "world": {
   "portomoniz": {
    "meshes": 2618,
-   "verts": 1270710,
+   "verts": 1271017,
    "instances": 45494,
    "props": 79,
    "crowd": 167,
-   "world": "475e70ea",
+   "world": "62fc85e8",
    "propsHash": "13db78a",
    "floor": "207f8bec/8708",
    "groups": {
@@ -175,8 +175,8 @@
     "life:MeshLambertMaterial": "2f25fae9",
     "lifeShadow:MeshBasicMaterial": "df749aaa",
     "life:MeshBasicMaterial": "74c3c68c",
-    "parkirani-blizu:MeshPhongMaterial": "f4dfe88c",
-    "parkirani-dalec:MeshPhongMaterial": "e673c71a"
+    "parkirani-blizu:MeshPhongMaterial": "4a9d1d61",
+    "parkirani-dalec:MeshPhongMaterial": "4ca2270d"
    }
   }
  }

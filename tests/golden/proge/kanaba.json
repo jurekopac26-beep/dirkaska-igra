@@ -154,11 +154,11 @@
  "world": {
   "kanaba": {
    "meshes": 2130,
-   "verts": 1061072,
+   "verts": 1061246,
    "instances": 9622,
    "props": 110,
    "crowd": 134,
-   "world": "5749578",
+   "world": "ed44bf42",
    "propsHash": "266580aa",
    "floor": "195848b3/10696",
    "groups": {
@@ -177,8 +177,8 @@
     "lifeShadow:MeshBasicMaterial": "43d56fc1",
     "life:MeshBasicMaterial": "208a0363",
     "podrast-trava:MeshLambertMaterial": "a7bcbff",
-    "parkirani-blizu:MeshPhongMaterial": "6e1f1147",
-    "parkirani-dalec:MeshPhongMaterial": "c15532f9"
+    "parkirani-blizu:MeshPhongMaterial": "f381e593",
+    "parkirani-dalec:MeshPhongMaterial": "b901109b"
    }
   }
  }

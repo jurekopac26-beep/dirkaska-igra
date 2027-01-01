@@ -154,11 +154,11 @@
  "world": {
   "isuna": {
    "meshes": 1021,
-   "verts": 1982759,
+   "verts": 1982776,
    "instances": 3153,
    "props": 181,
    "crowd": 157,
-   "world": "dee1356f",
+   "world": "7249eae7",
    "propsHash": "fd857844",
    "floor": "eb9c9754/9016",
    "groups": {
@@ -180,8 +180,8 @@
     "-:MeshBasicMaterial": "11d1102b",
     "life:MeshLambertMaterial": "1c1035ef",
     "life:MeshBasicMaterial": "8951fcce",
-    "parkirani-blizu:MeshPhongMaterial": "e7a5129b",
-    "parkirani-dalec:MeshPhongMaterial": "3536183d"
+    "parkirani-blizu:MeshPhongMaterial": "bf76974b",
+    "parkirani-dalec:MeshPhongMaterial": "ee616869"
    }
   }
  }

@@ -154,11 +154,11 @@
  "world": {
   "krasnahorka": {
    "meshes": 845,
-   "verts": 872975,
+   "verts": 873098,
    "instances": 50999,
    "props": 172,
    "crowd": 100,
-   "world": "94135dd8",
+   "world": "1a52ba3",
    "propsHash": "7bbfd699",
    "floor": "fd2b4f19/7364",
    "groups": {
@@ -179,8 +179,8 @@
     "life:MeshBasicMaterial": "143d1076",
     "vrsta-bukev:MeshLambertMaterial": "79432983",
     "vrsta-grm:MeshLambertMaterial": "d6dfaccb",
-    "parkirani-blizu:MeshPhongMaterial": "57c92df9",
-    "parkirani-dalec:MeshPhongMaterial": "d3383dae"
+    "parkirani-blizu:MeshPhongMaterial": "a3faa201",
+    "parkirani-dalec:MeshPhongMaterial": "ce5de5ea"
    }
   }
  }

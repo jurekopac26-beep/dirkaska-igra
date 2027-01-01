@@ -154,11 +154,11 @@
  "world": {
   "pikes": {
    "meshes": 1038,
-   "verts": 3585178,
+   "verts": 3586724,
    "instances": 315,
    "props": 332,
    "crowd": 269,
-   "world": "b61452ef",
+   "world": "9cd49cb1",
    "propsHash": "b2008b60",
    "floor": "88535ae/12544",
    "groups": {
@@ -186,8 +186,8 @@
     "sceneThings:MeshLambertMaterial": "dcf207a6",
     "people:MeshLambertMaterial": "3caba62f",
     "sceneLamps:MeshBasicMaterial": "b75a8ec2",
-    "parkirani-blizu:MeshPhongMaterial": "25b2bd91",
-    "parkirani-dalec:MeshPhongMaterial": "b6252b10"
+    "parkirani-blizu:MeshPhongMaterial": "b4b9d7fc",
+    "parkirani-dalec:MeshPhongMaterial": "2f852b73"
    }
   }
  }

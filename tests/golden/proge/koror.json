@@ -154,11 +154,11 @@
  "world": {
   "koror": {
    "meshes": 2411,
-   "verts": 2435457,
+   "verts": 2435797,
    "instances": 15377,
    "props": 86,
    "crowd": 291,
-   "world": "27df74e3",
+   "world": "85a027b0",
    "propsHash": "63799162",
    "floor": "b749feda/8316",
    "groups": {
@@ -180,8 +180,8 @@
     "life:MeshLambertMaterial": "8f07be67",
     "lifeShadow:MeshBasicMaterial": "ed84da9",
     "life:MeshBasicMaterial": "5cd65fbf",
-    "parkirani-blizu:MeshPhongMaterial": "e81cff99",
-    "parkirani-dalec:MeshPhongMaterial": "24ff8b6"
+    "parkirani-blizu:MeshPhongMaterial": "16eb3de4",
+    "parkirani-dalec:MeshPhongMaterial": "8f983045"
    }
   }
  }

@@ -154,11 +154,11 @@
  "world": {
   "riohondo": {
    "meshes": 836,
-   "verts": 1331799,
+   "verts": 1332295,
    "instances": 4016,
    "props": 76,
    "crowd": 186,
-   "world": "dff8efbc",
+   "world": "ab129395",
    "propsHash": "4a19f9d2",
    "floor": "32c58a94/9632",
    "groups": {
@@ -191,8 +191,8 @@
     "podrast-trava:MeshLambertMaterial": "b018ed49",
     "zaslon-okvir:MeshLambertMaterial": "f245f283",
     "zaslon-slika:MeshBasicMaterial": "ad0e146d",
-    "parkirani-blizu:MeshPhongMaterial": "9dff3be7",
-    "parkirani-dalec:MeshPhongMaterial": "e0180895"
+    "parkirani-blizu:MeshPhongMaterial": "c1b2dcaf",
+    "parkirani-dalec:MeshPhongMaterial": "72d3721c"
    }
   }
  }
