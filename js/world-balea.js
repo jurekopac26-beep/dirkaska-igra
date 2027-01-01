@@ -766,16 +766,16 @@ ${mid ? `		vec4 a = texture2D( bgT, mix( q, rk * 0.2, uq ) ), s = a, b = a, S = 
 ` : `		vec2 rb = rk * vec2( 0.047, 0.056 ) + vec2( 0.4, 0.0 );
 		vec4 s = texture2D( bgT, rk * 0.2 ), b = texture2D( bgT, mix( q + sl, rb, uq ) ), S = mix( vec4( 0.35, 0.29, 0.54, 0.5 ), b, uq );
 `}`}		float wi = 0.0; ${few ? 'if ( bgW > 0.5 ) ' : ''}{ wi = bgW * smoothstep( 0.4, 0.62, N.y + ( md.a - 0.5 ) * 0.3 + ( a.a - 0.5 ) * 0.2 ); c = mix( c, vec3( 0.4, 0.38, 0.325 ), 0.85 * bgW * g ); }
-		float dry = clamp( ( md.a - 0.5 ) * 1.1 + ( lo.a - 0.5 ) * 1.3 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
-		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.5, fc ), kg = mix( 1.54, 0.8, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
+		float dry = clamp( ( md.a - 0.5 ) * 0.8 + ( lo.a - 0.5 ) * 1.0 + 0.45, 0.0, 1.0 ), st = ${few ? 'up' : 'max( 1.0 - smoothstep( 0.42, 0.66, N.y + ( ( md.a - 0.5 ) * 0.3 + ( lo.a - 0.5 ) * 0.4 ) * g ), tp )'};
+		float fc = max( 1.0 - smoothstep( 0.32, 0.5, N.y ), tp ), kb = mix( 0.1, 0.76, fc ), kg = mix( 1.54, 0.31, fc ), hf = s.b * kb + s.g * kg, hb = S.b * kb + S.g * kg, led = ${few ? '0.0' : `smoothstep( 0.53, 0.63, S.a * 0.5 + md.a * 0.5 ) * st * ( 1.0 - g ) * ( 1.0 - tp ) * ( 1.0 - smoothstep( 0.0, 0.012, c.b - c.g ) )${own ? ' * step( 0.5, bgD )' : ''}`};
 ${own ? `		float dE = bgD - 1.0, by = step( 0.5, bgD ), con = ${few ? 'bgS.z < 0.5 ? 0.0 : ' : 'step( 0.5, bgS.z ) * '}smoothstep( 0.3, 0.75, dE + ( md.a - 0.5 ) * 1.3 + ( a.a - 0.5 ) * 0.5 ) * smoothstep( 0.3, 1.0, bgS.y + ( md.a - 0.5 ) * 2.4 + ( a.a - 0.5 ) * 0.8 ), vW = max( 1.0 - smoothstep( 2.0, 4.0, dE ), ( 1.0 - smoothstep( 11.5, 13.5, dE ) ) * smoothstep( 0.55, 0.8, N.y ) ), gr = by * ( 1.0 - smoothstep( 0.2, 0.95, dE + ( md.a - 0.5 ) * 1.5 + ( a.a - 0.5 ) * 0.7 ) );
 		c = mix( c, mix( vec3( 0.42, 0.46, 0.29 ), vec3( 0.42, 0.385, 0.29 ), bgW ), ( 1.0 - g ) * by * step( mn, 0.76 ) * ( 1.0 - gr ) * vW ); g = mix( g, ( 1.0 - gr ) * ( 1.0 - 0.75 * smoothstep( 2.5, 5.0, dE ) * smoothstep( 0.5, 0.74, lo.a + ( md.a - 0.5 ) * 0.55 + ( a.a - 0.5 ) * 0.4 ) ), by * vW );
 ` : ''}		float wG = max( smoothstep( 0.4, 0.6, g + ( a.r - a.g ) * 0.45 + ( md.a - 0.5 ) * 0.55 ), led );
-		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); cm = mix( vec3( dot( cm, vec3( 0.3, 0.59, 0.11 ) ) ), cm, 0.56 );
-		vec3 cG = cm * mix( vec3( 0.7, 0.82, 0.7 ), vec3( 1.04, 0.96, 0.8 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.74 + 0.74 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
-${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) * 0.25 ) * g; cG = mix( cG, vec3( 0.2, 0.26, 0.16 ) * ( 0.45 + 1.5 * md.r ) * ( 0.7 + 0.8 * a.r ), hp * 0.85 );
+		vec3 cm = mix( c, mix( vec3( 0.41, 0.45, 0.28 ), vec3( 0.86, 0.89, 0.91 ), bgW ), led ); float lm = dot( cm, vec3( 0.3, 0.59, 0.11 ) ); cm = mix( mix( vec3( lm ), cm, 0.56 ), lm * ${own ? 'vec3( 0.93, 0.98, 0.76 )' : 'vec3( 0.99, 1.04, 0.88 )'}, ${own ? '0.6' : '0.8'} * ( 1.0 - bgW ) * ( 1.0 - led ) );
+		vec3 cG = cm * mix( vec3( 0.79, 0.86, 0.7 ), vec3( 1.01, 0.95, 0.78 ), dry ) * ( 0.26 + 1.8 * a.r ) * ( 0.83 + 0.49 * md.r ) * mix( vec3( 0.98, 1.0, 0.98 ), vec3( 1.08, 1.0, 0.88 ), smoothstep( 0.25, 0.6, a.r ) );
+${own ? '' : `		float hp = smoothstep( 0.55, 0.7, 1.0 - lo.a + ( md.r - 0.35 ) * 0.3 ) * g; cG = mix( cG, vec3( 0.27, 0.29, 0.18 ) * ( 0.45 + 1.5 * md.r ) * ( 0.5 + 1.4 * a.r ), hp * 0.7 );
 `}		vec3 cS = mix( c, vec3( 0.47, 0.46, 0.43 ), g ) * mix( vec3( 0.93, 0.95, 1.0 ), vec3( 1.05, 1.0, 0.93 ), md.a ) * ( 0.42 + 1.4 * a.g );
-		vec3 cR = mix( mix( c, vec3( 0.4, 0.4, 0.385 ), 0.4 + 0.6 * g ), mix( vec3( 0.27, 0.28, 0.25 ), vec3( 0.43, 0.38, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.34 + 1.3 * hf ) * ( 0.34 + 1.3 * hb );
+		vec3 cR = mix( mix( c, vec3( 0.42, 0.405, 0.38 ), 0.5 + 0.5 * g ), mix( vec3( 0.29, 0.28, 0.25 ), vec3( 0.45, 0.385, 0.3 ), step( 0.5, lo.a ) ), smoothstep( 0.5, 0.72, md.a ) * 0.5 ) * ( 0.08 + 1.84 * hf ) * ( 0.26 + 1.48 * hb );
 		bgR = st * mix( 1.0 - 0.92 * led, smoothstep( 0.5, 0.6, s.a * 0.3 + S.a * 0.35 + S.b * 0.35 + ( 1.0 - smoothstep( 0.2, 0.5, N.y ) ) * 0.16 - 0.03 ), g );
 		vec3 col = mix( mix( cS, cG, wG ), cR, bgR ); c = mix( c, vec3( 0.775, 0.812, 0.85 ) * ( 0.9 + 0.12 * md.a + 0.1 * lo.a ), wi ); sn = max( sn, wi );
 		${few ? '' : `float up = step( 0.5, bgR ); b = mix( b, a, uq );   // (the relief towards the sun: the turf's from its second read, the face's from its own beds)
@@ -791,7 +791,7 @@ ${own ? '' : `		float hp = smoothstep( 0.55, 0.63, 1.0 - lo.a + ( md.r - 0.35 ) 
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tbgP = ( modelMatrix * vec4( position, 1.0 ) ).xyz; bgN = mat3( modelMatrix ) * normal; bgD = bgD0; bgS = bgS0;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D bgT;\nuniform float bgW;' + (own ? '\nvarying float bgD;\nvarying vec3 bgS;\nvarying vec3 bgP;\nvarying vec3 bgN;' : ''))
         .replace('#include <color_fragment>', '#include <color_fragment>' + tlaFrag(own, few, mid))
-        .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= 1.0 + 0.4 * bgR;');
+        .replace('#include <lightmap_fragment>', '#include <lightmap_fragment>\n\treflectedLight.indirectDiffuse *= mix( vec3( 1.0 ), vec3( 1.52, 1.4, 1.3 ), bgR );');
       // the shared grit's reads (js/world-pikes.js pkGroundMat, the verges' map) would only be painted over by the picture above: the plain mean, that the merged scenery keeps, is enough
       { const mean = /\* mix\( 1\.0, (0\.\d+), pkSc \)/.exec(sh.fragmentShader);
         if (own) { if (!m.transparent && !m.alphaTest) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', ''); }
