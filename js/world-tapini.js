@@ -320,6 +320,9 @@
     const prev = out.dyn.afterCam; out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); for (const f of F) { const dx = f[1] - cam.position.x, dz = f[2] - cam.position.z; f[0].geometry = f[4 + (dx * dx + dz * dz > f[3])]; } };
   }
 
+  // (pale, blue-green, yellow-green and bronze crowns among the green ones; h: chance)
+  const TONI = (h) => h < 0.13 ? [1.17, 1.14, 1.08] : h < 0.22 ? [1.16, 1.12, 0.8] : h < 0.25 ? [1.22, 0.97, 0.88] : h < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
+  const krosTon = (lit, warm, t) => [lit * (0.84 + warm * 0.2) * t[0], lit * (0.95 + warm * 0.1) * t[1], lit * (1.04 - warm * 0.14) * t[2]];
   function gozd(ctx, TR, dens, LM, LC) {
     const { out, root, excluded } = ctx, R = rng(50611), Q = rng(50612), O = rng(50613), OV = API.LOD.tier === 0 ? [30, 0.7] : [42, 0.84], G = API.VR.G, Lt = API.VRC * API.VRT, SP = 4.5 / Math.sqrt(dens), st = World.ext.tapini.stats, STEEP = 1.2, MAX = 5, low = API.LOD.tier === 0, REACH = low ? 190 : 120;   // (on higher quality dalec() draws the crowns further out)
     const tk = [...DREVESA.map(d => d.geo), ...DALJNA].map((geo, k) => { const t = API.ownRnd(() => new API.IChunks(geo(), LM, low || k < 2 ? 96 : 192)); t.th = 0; return t; });
@@ -343,12 +346,12 @@
         const y = (young ? tla : vrGround)(x, z), warm = R(), lit = 0.84 + r2 * 0.36;
         if (young) { const cl = [lit * (0.95 + warm * 0.3), lit * 1.05, lit * 0.9]; st.young++; if (r4 < 0.45) drevPraprot(LC.get(x, z), Q, x, y, z, 1.8 + Q() * 2.6, cl); else grm(LC.get(x, z), Q, x, y - 0.1, z, 1.3 + Q() * 1.5, cl); continue; }
         // Sizes and tones as in the real canopy (docs/proge/tapini.md: crowns from 3 to 18 m across, trees from 6 to 31 m high): single giants over the roof, small ones between; pale, yellow-green and bronze crowns among the green. By a hash, so that no other tree moves; the sizes only out of the car's reach
-        const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = hb < 0.13 ? [1.17, 1.14, 1.08] : hb < 0.22 ? [1.16, 1.12, 0.8] : hb < 0.25 ? [1.22, 0.97, 0.88] : hb < 0.5 ? [0.84, 0.88, 0.9] : [1, 1, 1];
+        const ha = rpHash(Math.round(x * 16), Math.round(z * 16)), hb = rpHash(Math.round(z * 16) + 7, Math.round(x * 16)), ton = TONI(hb);
         let w2 = wid, h2 = hgt; if (Math.min(hd, near ? nn.d : 99) > 14.2) { if (ha < 0.13) { w2 = near ? Math.max(wid, Math.min(wid * 1.42, (nn.dd - TR.near) / TR.nearK)) : wid * 1.42; h2 = hgt * 1.28; } else if (ha < 0.42) { w2 = wid * 0.7; h2 = hgt * 0.8; } }
         if (hd < OV[0] && O() < OV[1]) { const f = hd < OV[0] * 0.7 ? 1 : 0.8; oblec(LC.get(x, z), O, x, y, z, 0.024 * w2, h2, h2 * (0.22 + 0.4 * O()) * f, O() < 0.5 ? 1 : low ? 0 : 2, [lit * (0.85 + O() * 0.35), lit, lit * 0.9]);
           for (let k = O() < 0.45 ? 2 : 0; k > 0; k--) { const a = O() * TAU, q = wid * (0.08 + 0.13 * O()), e = q * (0.5 + 0.9 * O()), bx = x + Math.cos(a) * e, bz = z + Math.sin(a) * e; if (vrDist(bx, bz) > 8.5 && vrDist(x + Math.cos(a) * q, z + Math.sin(a) * q) > 8.5) lijana(LC.get(x, z), O, [x + Math.cos(a) * q, y + h2 * 0.7, z + Math.sin(a) * q], [bx, vrGround(bx, bz) - 0.2, bz], mul3([0.5, 0.47, 0.38], lit)); } }
         const far = hd > DALEC ? low ? 1.18 : 1.25 : 1; if (steep) st.steepTrees++; st.trees++;
-        tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, w2), 0.15 + 0.02 * h2 + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, w2)), z, r1 * 70, w2 * far, h2 * far, [lit * (0.84 + warm * 0.2) * ton[0], lit * (0.95 + warm * 0.1) * ton[1], lit * (1.04 - warm * 0.14) * ton[2]]);
+        tk[(d === DREVESA[0] ? 0 : 1) + (hd > DALEC ? 2 : 0)].add(x, y - (steep ? Math.max(foot(x, z, d.kind, w2), 0.15 + 0.02 * h2 + Math.min(2.2, 0.5 * (sl - STEEP))) : foot(x, z, d.kind, w2)), z, r1 * 70, w2 * far, h2 * far, krosTon(lit, warm, ton));
       }
     }
     const n0 = root.children.length; API.ownRnd(() => { for (const t of tk) t.addTo(root, true); lazje(out, root.children.slice(n0), tk); });
@@ -579,7 +582,7 @@
   }
   /* Screw pines (Pandanus): slender pale stems on a cone of stilt roots, forked, every branch with a tuft of long narrow leaves that bend over. In clearings of Papua's rainforest they stand with wild bananas and Macaranga
      (docs/proge/tapini.md); that they stand here, and where: an assumption. h: the height of the fork over the ground. */
-  const PND = [0.52, 1.0, 0.4];
+  const PND = [0.46, 0.66, 0.33];
   function pandan(g, R, P, h, c) {
     const st = World.ext.tapini.stats, uv = luv('gol', 0.4, 0.5), low = API.LOD.tier === 0, sk = [0.86, 0.8, 0.68], zr = Math.min(1.3, h * 0.28), V = [P[0] + (R() - 0.5) * 0.14 * h, P[1] + h, P[2] + (R() - 0.5) * 0.14 * h], v = R() * TAU, m = 3 + Math.floor(R() * 2.2);
     deblo(g, R, [P[0], P[1] + zr * 0.75, P[2]], 0.11, V, 0.075, 4, sk);
@@ -715,7 +718,18 @@
       const e = new THREE.Mesh(f, gm); e.name = 'tapini-reka-rob'; e.matrixAutoUpdate = false; root.add(e); World.ext.tapini.reka = { tris: I.length / 3, open: O.length }; });
     return (x, z) => { let b = 1e9; for (const q of O) b = Math.min(b, (q[0] - x) ** 2 + (q[1] - z) ** 2); return 1 - sstep(20, 24, Math.sqrt(b)); };
   }
-  function dalec(ctx) {
+  // The slope under the road's last 400 m, seen from up to 560 m before it along the ground: there the roof of dalec() alone was drawn out into dark streaks. The far trees stand on over it, from where gozd() thins out to 206 m from the road, and over the mist sheets, which the roof's rising edge let through as flat pale patches (1. 1. 2027)
+  function obronek(out, root, LM, odp) {
+    const R = rng(50701), tk = API.ownRnd(() => DALJNA.map((g) => { const t = new API.IChunks(g(), LM, 192); t.th = 0; return t; })), n0 = root.children.length, K = 8.4;
+    for (let z = -712; z < -290; z += K) for (let x = 110; x < 420; x += K) {
+      const a = x + (R() - 0.5) * 7, b = z + (R() - 0.5) * 7, r = [R(), R(), R(), R(), R(), R()], d = vrDist(a, b);
+      if (d < 62 || d > 206 || vrLC(a, b) < 1 || vrLC(a, b) > 2 || odp(a, b) > 0.01) continue;
+      const h = (r[0] < 0.14 ? 24 : 16) * (0.85 + 0.4 * r[1]), lit = 0.84 + r[2] * 0.36;
+      tk[r[3] < 0.58 ? 0 : 1].add(a, vrGround(a, b) - 1, b, r[4] * 70, h * (0.5 + 0.32 * r[2]), h, krosTon(lit, r[1], TONI(r[5]))); World.ext.tapini.dalec.trees = (World.ext.tapini.dalec.trees || 0) + 1; }
+    API.ownRnd(() => { for (const t of tk) t.addTo(root, false); }); const M = root.children.slice(n0), prev = out.dyn.afterCam;
+    out.dyn.afterCam = (cam, car) => { if (prev) prev(cam, car); const v = cam.position.z < -40; for (const m of M) m.visible = v; };
+  }
+  function dalec(ctx, LM) {
     const { root, out } = ctx, low = API.LOD.tier === 0, G = API.VR.G, st = World.ext.tapini.dalec = { tris: 0, meshes: 0 };
     const hs = (a, b) => rpHash(a * 3 + 911, b * 5 - 377);
     // a net of K m, od(x, z, d) metres past its beginning and at most D1 m off the road, up(o, r, f, d, x, z) metres over the ground (o: od, r: chance, f: the forest's share); its material, whether it takes
@@ -747,7 +761,7 @@
     m.customProgramCacheKey = () => 'tapiniDalec' + (ena ? 1 : '');
     streha(12, (x, z, d) => d - DALEC - 2, 660, (o, r, f, d, x, z) => lerp(lerp(-3, lerp(10.8 - 10 * sstep(280, 330, d), (d > 130 ? 11.5 : 10.8) + 6 * r, sstep(0.3, 0.6, f)), sstep(0, 24, o)), -6, odp(x, z)), m, false,
       (x, z, f) => { const c = (API.vrDem(x - 30, z) + API.vrDem(x + 30, z) + API.vrDem(x, z - 30) + API.vrDem(x, z + 30)) / 4 - API.vrDem(x, z), w = clamp(-c / 5, 0, 1), q = (0.84 + 0.32 * sum2(x / 70, z / 70)) * (0.9 + 0.2 * sum2(x / 27 + 57, z / 27)) * (1 - 0.26 * clamp(c / 4, -0.8, 1)); return [1 / M, 0, lerp(0.66, 1.06, f) * q * lerp(0.97, 1.05, w), lerp(0.76, 1, f) * q, lerp(0.4, 1, f) * q * lerp(1.02, 0.94, w), lerp(0.75, 1, f)]; });   // (c: metres the slope lies under its surroundings: gullies darker, spurs lighter and yellower; it had squares of 32 m)
-    out.fogAt = () => 3.4; oblaki(root);
+    obronek(out, root, LM, odp); out.fogAt = () => 3.4; oblaki(root);
   }
 
   /* Shreds of cloud on the gorge's far side (28. 12. 2026): sheets that lie on the slope across the Loloipa, over its crowns, one mesh. After rain such cloud hangs on the forested slopes of wet mountains;
@@ -936,7 +950,7 @@
     pads: () => { breg(); return []; },   // (called right after the terrain is laid out and before any of it is read; no level plots of its own)
     fans: 0.3,   // (a remote road with no village on it: only a few onlookers at the finish)
     animals: [{ kind: 'parrot', n: 8, clear: 28 }],   // (clear: at least 28 m over the ground all round their circles, over the canopy: the hill on the left rises faster than they flew)
-    extra: (c) => { avto = c.out.dyn.ouCut; oblD = obl ? null : c.out.dyn; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); for (let i = n0; i < c.root.children.length; i++) { const m = c.root.children[i]; zvari(m.geometry); if (World.perfMesta) World.perfMesta.markOne(m, c.scene || scene, 300); } skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c); if (World.perfMesta) for (const m of c.root.children) if (/^tapini-(breg|dalec|glina|hlodi|reka)/.test(m.name)) World.perfMesta.markOne(m, c.scene || scene, 300); vrstniRed(c.out, c.root, LM);
+    extra: (c) => { avto = c.out.dyn.ouCut; oblD = obl ? null : c.out.dyn; const low = API.LOD.tier === 0, LM = listMat(c.out, low), LC = new API.Chunks(65, true); if (World.ext.tapiniDan) World.ext.tapiniDan(c); rob(c, LC); gozd(c, c.S.trees, opts.density || 1, LM, LC); const n0 = c.root.children.length; API.ownRnd(() => LC.addTo(c.root, LM, false, true)); for (let i = n0; i < c.root.children.length; i++) { const m = c.root.children[i]; zvari(m.geometry); if (World.perfMesta) World.perfMesta.markOne(m, c.scene || scene, 300); } skrij(c.out, c.root.children.slice(n0), low ? 100 : 250); brezPolic(c.root); cesta(c); dalec(c, LM); if (World.perfMesta) for (const m of c.root.children) if (/^tapini-(breg|dalec|glina|hlodi|reka)/.test(m.name)) World.perfMesta.markOne(m, c.scene || scene, 300); vrstniRed(c.out, c.root, LM);
       const q = tlaSliki(low); c.out.ownTex.push(pege(), listje(low), q.F, q.E, glina(low).t); if (!low) c.out.ownTex.push(krosnje().t, oblak()); },   // the race day beside the road: js/world-tapini-dan.js; the undergrowth at the road's edge and the half-overgrown slope: rob() above
   });
 })();
