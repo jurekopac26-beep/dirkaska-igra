@@ -170,7 +170,7 @@
     'void k3RockAt( vec2 p ) { k3R1 = p / 16.0; k3R0 = p / 14.0; k3B1 = vec2( p.x + p.y * 0.2, p.y ) / 83.0 + 0.23; k3B0 = vec2( p.x + p.y * 0.2, p.y ) / 67.0 + 0.31; }',
     // the ground: c how much of it is overgrown (the plants that show first are the tallest), d the distance; bare: the colour of the sand, plant: of the plants
     'vec3 k3Soil( float c, float d, vec3 bare, vec3 plant ) {',
-    '  float fr = smoothstep( 26.0, 100.0, d ), k3Fa = 0.1 + 0.34 * fr + 0.56 * smoothstep( 200.0, 700.0, d ), k3Nr = 1.0 - fr, t = 1.04 - c * 1.1; vec4 a = vec4( 0.5 );',
+    '  float fr = smoothstep( 26.0, 100.0, d ), k3Fa = 0.1 + 0.2 * fr + 0.7 * smoothstep( 180.0, 700.0, d ), k3Nr = 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ), t = 1.04 - c * 1.1; vec4 a = vec4( 0.5 );',
     '  if ( fr < 0.99 ) a = texture2D( k3Fy, k3Ua ); if ( fr > 0.01 ) a = mix( a, texture2D( k3Fy, k3Ub ), fr );',
     '  float p = clamp( ( a.a - t ) / k3Fa + 0.5, 0.0, 1.0 ); k3Al = a.a;',
     '  if ( p < 0.99 ) bare *= mix( texture2D( k3Gv, k3Ug ).rgb * 2.0, vec3( 1.0 ), fr * 0.6 ) * ( 1.0 - 0.62 * smoothstep( t - 0.34, t, a.a ) * k3Nr );',   // (the shade round their feet)

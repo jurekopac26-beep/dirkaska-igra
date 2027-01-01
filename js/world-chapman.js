@@ -153,17 +153,22 @@
     const G = API.VR.G, w = G.nx, gx = clamp((x - G.x0) / VRC, 0, w - 1.001), gz = clamp((z - G.z0) / VRC, 0, G.nz - 1.001), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, k = j * w + i, f = (U) => (U[k] * (1 - u) + U[k + 1] * u) * (1 - v) + (U[k + w] * (1 - u) + U[k + w + 1] * u) * v;
     return [(x + f(CHUV[0])) / 10, -(z + f(CHUV[1])) / 10];
   }
-  // the ground seen along itself (from the road down the slope below it): its flat picture is pressed together to a sixth there and every bush in it becomes a stripe. So the picture fades into its own
-  // mean colour as the look gets flatter, and the sand between the bushes goes under them; the bushes that stand there are models. The shader is World's (js/world-realizem3.js, set on
-  // the material after this file has run), so the change is laid over whatever is set; if its lines are not there, nothing is changed
-  function chGraze(mat) {
-    let fn = mat.onBeforeCompile;
-    const V = [['attribute float steep;', 'attribute float steep; varying float vChG;'],
-      ['d *= 1.0 + 1.2 * g;', 'vChG = ( 1.0 - smoothstep( 0.2, 0.7, abs( dot( transformedNormal, mvPosition.xyz ) ) / d ) ) * clamp( 1.0 + steep, 0.0, 1.0 ); d *= 1.0 + 1.2 * g;']];
-    const F = [['uniform float k3Wet;', 'varying float vChG; uniform float k3Wet;'], ['k3Nr = 1.0 - fr,', 'k3Nr = ( 1.0 - fr ) * ( 1.0 - vChG ),'],
-      ['a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'a = mix( a, texture2D( k3Fy, k3Ub ), fr ); a = mix( a, texture2D( k3Fy, k3Ua, 9.0 ), 0.85 * vChG );'],   // (9 levels up: the picture's mean)
-      ['- t ) / k3Fa +', '- t ) / max( k3Fa, vChG ) +'], ['k3Rock( vK3a.w, false );', 'mix( k3Rock( vK3a.w, false ), vec3( 1.0 ), 0.7 * vChG );'], ['af = ( k3Al - af ) * 0.45;', 'af = ( k3Al - af ) * ( 0.45 - 0.36 * vChG );'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
-      ['return mix( bare, pl, p );', 'return mix( bare, pl, mix( p, max( p, 0.8 ), vChG * smoothstep( 0.1, 0.3, c ) ) );']];
+  // the ground seen along itself (from the road down the slope below it, or along a hillside): its flat picture is pressed together there to a sixth, and every bush in it becomes a stripe. So it gives way
+  // to the same picture drawn out 3.5 x along the look, which the look presses back into round bushes (one of four fixed directions, or two of them mixed: so nothing swims when the camera goes by); where even
+  // that one is pressed flat, and everywhere in NIZKA, to its own mean colour, and the sand between the bushes goes under them: the bushes that stand there are models. The shader is World's
+  // (js/world-realizem3.js, set on the material after this file has run), so the change is laid over whatever is set; if its lines are not there, nothing is changed
+  function chGraze(mat, hi) {
+    let fn = mat.onBeforeCompile; const ex = hi ? 'k3Ex' : 'vChG';
+    const V = [['attribute float steep;', 'attribute float steep; varying float vChG; varying vec3 vChD;'],
+      ['d *= 1.0 + 1.2 * g;', '{ float f = abs( dot( transformedNormal, mvPosition.xyz ) ) / d; vec3 e = mvPosition.xyz * mat3( viewMatrix ); vChD = vec3( e.x, - e.z, f ); vChG = ( 1.0 - smoothstep( 0.2, 0.7, f ) ) * clamp( 1.0 + steep, 0.0, 1.0 ); } d *= 1.0 + 1.2 * g;']];
+    const F = [['uniform float k3Wet;', 'varying float vChG; varying vec3 vChD; uniform float k3Wet;'],
+      ['vec3 k3Soil( float c, float d,', ['vec4 chLong( vec2 q ) { vec2 e = normalize( vChD.xy ), s = e * e, u = s.x > s.y ? vec2( 1.0, 0.0 ) : vec2( 0.0, 1.0 ), v = vec2( 0.7071, e.x * e.y > 0.0 ? 0.7071 : -0.7071 );',
+        '  float w = abs( s.x - s.y ); w = smoothstep( 0.3, 0.7, w / ( w + 2.0 * abs( e.x * e.y ) ) );',
+        '  return mix( texture2D( k3Fy, ( q - v * dot( q, v ) * 0.714 ) / 17.0 + 0.37 ), texture2D( k3Fy, ( q - u * dot( q, u ) * 0.714 ) / 17.0 ), w ); }', 'vec3 k3Soil( float c, float d,'].join('\n')],
+      ['k3Nr = 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ),', 'k3Ex = vChG * ( 1.0 - smoothstep( 0.05, 0.16, vChD.z ) ), k3Nr = ( 1.0 - 0.4 * fr - 0.6 * smoothstep( 160.0, 420.0, d ) ) * ( 1.0 - ' + ex + ' ),'],
+      ['a = mix( a, texture2D( k3Fy, k3Ub ), fr );', 'a = mix( a, texture2D( k3Fy, k3Ub ), fr ); ' + (hi ? 'if ( vChG > 0.05 ) a = mix( a, chLong( k3Ua * 12.0 ), smoothstep( 0.1, 0.6, vChG ) ); ' : '') + 'a = mix( a, texture2D( k3Fy, k3Ua, 9.0 ), 0.85 * ' + ex + ' );'],   // (9 levels up: the picture's mean)
+      ['- t ) / k3Fa +', '- t ) / max( k3Fa, ' + ex + ' ) +'], ['k3Rock( vK3a.w, false );', 'mix( k3Rock( vK3a.w, false ), vec3( 1.0 ), 0.7 * vChG );'], ['af = ( k3Al - af ) * 0.45;', 'af = ( k3Al - af ) * ( 0.45 - 0.36 * vChG );'], ['vec3( 1.0 ), fr * 0.6 )', 'vec3( 1.0 ), max( fr * 0.6, vChG ) )'],
+      ['return mix( bare, pl, p );', 'return mix( bare, pl, mix( p, max( p, 0.8 ), ' + ex + ' * smoothstep( 0.1, 0.3, c ) ) );'], ['k3St + af ); }', 'k3St + af ) * ( 1.0 - 0.6 * vChG ); }']];   // (the last one: a pale band of pressed rock along a hillside, 4760 m)
     const put = (t, L) => L.reduce((a, [x, y]) => a.replace(x, y), t);
     Object.defineProperty(mat, 'onBeforeCompile', { configurable: true, enumerable: true, get: () => fn, set: f => { fn = function (sh, r) { f.call(this, sh, r);
       if (V.every(([x]) => sh.vertexShader.includes(x)) && F.every(([x]) => sh.fragmentShader.includes(x))) { sh.vertexShader = put(sh.vertexShader, V); sh.fragmentShader = put(sh.fragmentShader, F); } }; } });
@@ -507,7 +512,7 @@
     CHT = null;   // (the game's own colours first: World.rastje measures them on the fynbos 8–60 m from the road, off the rock of the steep slopes, then the ground's vertex colours take the measured hue of the open land)
     if (World.rastje) CHT = World.rastje.tla(def, { lc: (x, z) => (vrLC(x, z) === 1 && chSlope(x, z) < 0.75 ? 0 : 1), dist: vrDist, gcol: chGCol, x0: P.G.x0, z0: P.G.z0, x1: P.G.x0 + P.G.ntx * VRC * VRT, z1: P.G.z0 + P.G.ntz * VRC * VRT }, null, 'odprto');
     let nFar = 0, nOver = 0; const tileM = new Map(), tileS = [];
-    const tMat = chGraze(pkGroundMat()), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
+    const tMat = chGraze(pkGroundMat(), LOD.tier > 1), gMat = new THREE.MeshLambertMaterial({ map: vrGritTex(), vertexColors: true });
     {
       const G = P.G, grp = new THREE.Group(); root.add(grp); out.ground = grp; chUvMake();
       for (let tj = 0; tj < G.ntz; tj++) for (let ti = 0; ti < G.ntx; ti++) {
@@ -1184,7 +1189,7 @@
           c.top = Math.min(c.top, HM + 2.5 * Math.sin(c.u * 0.041 + 1.3 * si)); if (c.top < h[0] + 1.6) { c.no = true; continue; }
           c.line = ln; if (si && (c.hy + c.h[0] + 2 > c.line || [0, 4, 8, 12].some(q => glade(c.x + c.nx * (c.o + q), c.z + c.nz * (c.o + q)) < 1))) c.no = true; }   // (on the sea side only the granite, and none in the glades: the beds on a low bank with nothing behind it read as a built wall)
         for (let a = 0; a < n;) { if (L[a].no) { a++; continue; } let b = a, m = 0; while (b < n && !L[b].no) { m = Math.max(m, L[b].top - L[b].h[0]); b++; }   // (no short pieces, they stood there like ruins; towards its ends the wall goes down into the slope)
-          const no = L[b - 1].u - L[a].u < (si ? 20 : 12) || m < (si ? 3.6 : 2.6); for (let k = a; k < b; k++) { const c = L[k]; if (no) c.no = true; else c.top = Math.min(c.top, c.h[0] + 0.8 + 0.7 * Math.min(c.u - L[a].u, L[b - 1].u - c.u)); } a = b; }
+          const no = L[b - 1].u - L[a].u < (si ? 20 : 12) || m < (si ? 3.6 : 2.6); for (let k = a; k < b; k++) { const c = L[k]; if (no) c.no = true; else { c.en = Math.min(c.u - L[a].u, L[b - 1].u - c.u); c.top = Math.min(c.top, c.h[0] + 0.8 + 0.7 * c.en); } } a = b; }
         { const a = run(0, 2, c => c.top); L.forEach((c, k) => { c.top = Math.min(c.top, a[k]); }); }
         for (const c of L) if (!c.no) { let R = Math.floor((c.hy + c.h[0]) / 16) * 9 - 2; while (Y(c, R + 1) < c.hy + c.h[0] + 0.1) R++; c.R0 = R; while (Y(c, R + 1) < c.hy + c.top + 0.5) R++; c.R1 = R - 1; }
         const wall = (k) => k >= 0 && k < n - 1 && !L[k].no && !L[k + 1].no, Q = (k, R) => { const c = L[k]; return k >= 0 && k < n - 1 && c.q && R >= c.r0 && R < c.r0 + c.q.length ? c.q[R - c.r0] : NaN; };
@@ -1212,7 +1217,8 @@
           const gp = (k, j) => { const c = L[k], g = c.g, old = g.get(j); if (old) return old;
             const f = c.hy + c.h[0], joins = c.hy + c.top > c.line + 0.6, t = joins ? c.line + 0.4 : c.hy + c.top, y = Math.max(f - 0.4, Math.min(j * HS + (hs(k, j, 40) - 0.5) * 0.5 * HS, joins ? t : 1e9)), u = c.u + (hs(k, j, 39) - 0.5) * 0.6 * DU;
             const we = soft(c), ce = Math.floor((u + 0.12 * y) / 3.4 + 0.35 * vn(u / 11, y / 9, 43)), ro = Math.floor((y + 0.2 * u) / 7.5 + hs(ce, 0, 44)), bl = (hs(ce, ro, 45) - 0.5) * (1 - 0.6 * we), fine = vn(u / 2.6, y / 4.5, 42);
-            let T = 1.1 + 1.6 * vn(u / 9, y / 7, 41) + 0.6 * fine + 1.2 * bl; if (!joins) T = Math.min(T, (t - y) * 0.8 - 0.4);
+            let T = 1.1 + 1.6 * vn(u / 9, y / 7, 41) + 0.6 * fine + 1.2 * bl; if (!joins) T = Math.min(T, (t - y) * 0.8 - 0.4); T = Math.min(T, 0.34 * c.en - 0.5);   // (and back into the ground towards the wall's ends)
+           
             const l = lim(c, y); let q = Math.max(0.12 + (y - f) * lerp(0.08 + 0.18 * hs(ce, 1, 46), 0.2, we) + 0.7 * (0.5 + bl) + 0.25 * (0.5 + 0.5 * fine) + 0.42 * we * hs(k, 0, 53) * sstep(0, 2.5, y - f), l - T); if (joins && y > c.line - 0.4) { const x = Q(Math.min(k, n - 2), Math.max(c.R0, c.Rl)); q = (x === x ? x : l) + 0.3; }
             const o = c.o + q, d = u - c.u, r = { p: [c.x + c.nx * o + c.tx * d, y, c.z + c.nz * o + c.tz * d], y, q, u, T: l - q, m: clamp(0.94 + 0.13 * fine + 0.2 * bl, 0.66, 1.08) * (y < f + 0.5 ? 0.76 : 1), id: ce * 31 + ro, we }; g.set(j, r); return r; };
           // its weathering: dark bands where the rain runs down it (long in height, narrow along the wall), a rusty stain where iron comes out of the joints, pale lichen between them; the rotten stretches ochre, paler and darker down their flutes
