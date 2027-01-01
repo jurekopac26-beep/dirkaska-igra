@@ -51,3 +51,12 @@ Posneto med pravo dirko v začasnem skupnem drevesu z vejo `vreme/changing-P30-0
 - 860 m, NIZKA: `k4-0860-nizka-prej.jpg`, `k4-0860-nizka-zdaj.jpg`: pobočje proti morju je poraslo, prej gladka rjava ploskev s temnimi kroglami.
 - 3600 m, NIZKA: `k4-3600-nizka-prej.jpg`, `k4-3600-nizka-zdaj.jpg`: isto na pobočju ob peščenjaku.
 - 3800 m, NIZKA: `k4-3800-nizka-prej.jpg`, `k4-3800-nizka-zdaj.jpg`: isto ob zadnjih ovinkih.
+
+## 5. krog, 1. del (bori; krog ni zaključen)
+
+Prej = zaključeni 4. krog (`590a3b720`), zdaj = `66090673d`. VISOKA, podnevi, kamera za avtom.
+Bori: deblo z razširjenim vznožjem in vejami, krošnja iz šopov z iglicami namesto gladkih ploščatih kep.
+
+- 300 m: `k5-0300-prej.jpg`, `k5-0300-zdaj.jpg` (1920 × 1080)
+- 1620 m: `k5-1620-prej.jpg`, `k5-1620-zdaj.jpg` (960 × 540; »zdaj« je pomanjšan posnetek 1920 × 1080)
+- 2300 m: `k5-2300-prej.jpg`, `k5-2300-zdaj.jpg` (960 × 540; »zdaj« je pomanjšan posnetek 1920 × 1080)
