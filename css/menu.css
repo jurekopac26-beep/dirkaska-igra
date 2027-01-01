@@ -284,7 +284,7 @@ svg { display: block; }
 /* (19. 12., the user: option 1, maketa c1) cars per event: the row above the class cups, a pill on each card */
 .kp-leg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin: 0 0 10px; padding: 7px 10px; border-radius: 10px; background: #172038; font: 700 11px/1.3 var(--f-ui); color: var(--lav); }
 .kp-leg b { color: #fff; }
-.k-ccard .kcc-avt, .kv-avt { position: absolute; z-index: 2; right: 12px; top: 10px; padding: 3px 7px; border-radius: 7px; background: #2b6cf0; color: #fff; font: 800 11px/1.2 var(--f-ui); pointer-events: none; }
+.k-ccard .kcc-avt { position: absolute; z-index: 2; right: 12px; top: 10px; padding: 3px 7px; border-radius: 7px; background: #2b6cf0; color: #fff; font: 800 11px/1.2 var(--f-ui); pointer-events: none; }
 .k-ccard { min-height: 164px; }
 .k-ccard .kcc-cars { top: 34px; }
 .k-ccard .kcc-cars img { max-height: 44px; object-fit: contain; }
@@ -1728,6 +1728,11 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
   .kk-cs { position: absolute; left: 50%; top: 64%; width: 280px; transition: transform .28s ease, opacity .28s ease; }
   .kk-cs[data-p="x"] { opacity: 0; pointer-events: none; }
   .kk-cs .kk-card { background: rgba(20, 24, 30, .86); border-color: rgba(255, 255, 255, .22); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+  .kk-sta { display: flex; align-items: center; justify-content: space-between; gap: 6px; }   /* (the stars, the card's cars beside them) */
+  .kk-sta .kv-cars { display: flex; gap: 2px; }
+  .kk-sta .kcar { width: 42px; height: 24px; margin: -5px 0; }
+  .kk-sta .kcar + .kcar { margin-left: 0; }
+  .kk-sta .kcar::after { display: none; }
   .kk-cs:not([data-p="0"]) .kk-card { opacity: .9; }
   .kk-cs:not([data-p="0"]) :is(.kk-ch, .kk-go, .kk-lk, .kk-alt) { visibility: hidden; }
   .kk-pick { display: none; position: absolute; inset: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
@@ -1813,8 +1818,6 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.lkd .kv-go { background: linear-gradient(180deg, #3a4456, #2a3242); border-color: #56627a; box-shadow: 0 5px 0 #161b25; color: #b9c4d8; text-shadow: none; cursor: default; }
 .kv-card.lkd .kv-go svg { width: 16px; height: 18px; }
 .kv-card.lkd .kv-tro svg { width: 20px; height: 22px; }
-.kv-bigl { position: absolute; left: 50%; top: 38px; transform: translateX(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(8, 18, 34, .85); border: 2px solid rgba(255, 255, 255, .3); display: grid; place-items: center; }
-.kv-bigl svg { width: 20px; height: 22px; }
 .kv-go svg [fill^="url"] { fill: currentColor; }
 .kv-go svg [stroke^="url"] { stroke: currentColor; }
 
@@ -1826,12 +1829,10 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .kv-card.n1 .kv-fade { top: 0; height: auto; background: linear-gradient(90deg, #121a2a 0%, #121a2a 38%, rgba(18, 26, 42, .75) 54%, rgba(18, 26, 42, .2) 76%, rgba(18, 26, 42, 0) 92%), linear-gradient(0deg, rgba(18, 26, 42, .85) 0%, rgba(18, 26, 42, 0) 45%); }
 .kv-card.n1 .kv-car { position: absolute; z-index: 2; left: 10px; top: 72px; width: 118px; max-height: 66px; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .6)); pointer-events: none; }
 .kv-card.n1.lkd .kv-car { filter: grayscale(.9) brightness(.55); }
-.kv-card.n1 .kv-avt { top: 60px; }
 .kv-card.n1 .kv-prz { top: 86px; }
 .kv-card.n1 .kv-min { top: 116px; }
 .kv-card.n1 .kv-btm { bottom: 72px; }
 .kv-card.n1 .kv-go { height: 50px; bottom: 12px; }
-.kv-card.n1 .kv-bigl { display: none; }   /* (the trophy's corner shows the lock already) */
 /* the cars the same size on every card (19. 12., the user: 1, 2 or 4 alike): 72 px each, more of them overlap, not smaller */
 .k-ccard .kcc-cars { width: auto; max-width: calc(100% - 16px); }
 .k-ccard .kcc-cars img, .kv-card.n1 .kv-car { flex: none; width: 72px; max-width: none; height: 40px; max-height: none; object-fit: contain; }
@@ -1856,11 +1857,26 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
 .sheet.kav .kav-n b { color: #fff; margin-left: 6px; }
 .sheet.kav .kav-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 52vh; overflow-y: auto; }
 .sheet.kav .kav-c { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, .12); background: #18213a; color: #e8eefb; font: inherit; font-size: 13px; }
-.sheet.kav .kav-c img { width: 72px; height: 40px; object-fit: contain; }
+.sheet.kav .kav-c img { width: 96px; height: 54px; max-width: 100%; object-fit: contain; }
 .sheet.kav .kav-c.on { border-color: #2b6cf0; background: #1d2f5c; }
 .sheet.kav .kav-c b { position: absolute; top: 6px; right: 8px; width: 22px; height: 22px; border-radius: 50%; background: #2b6cf0; color: #fff; font-size: 13px; line-height: 22px; }
+.sheet.kav .kav-c.ni { border-color: rgba(255, 255, 255, .06); background: #121a2c; color: #8e9ab0; }
+.sheet.kav .kav-c.ni img { filter: grayscale(1) brightness(.85); opacity: .72; }
+.sheet.kav .kav-c small { display: flex; align-items: center; gap: 4px; font: 700 12px/1 var(--f-ui); }
+.sheet.kav .kav-c small svg { width: 11px; height: 12px; }
 .sheet.kav .row { display: flex; gap: 8px; margin-top: 12px; }
 .sheet.kav .row button { flex: 1; }
+@media (min-width: 700px) {
+  .sheet.kav { max-width: 680px; }
+  .sheet.kav .kav-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .sheet.kav { display: flex; flex-direction: column; max-height: calc(100% - 12px); padding-top: 10px; padding-bottom: 10px; }
+  .sheet.kav h2 { margin: 0; font-size: 18px; }
+  .sheet.kav .kav-n { margin: 0 0 6px; }
+  .sheet.kav .kav-list { flex: 1 1 auto; min-height: 0; max-height: none; }
+  .sheet.kav .row { margin-top: 8px; }
+}
 /* the event's name big right under the car (19. 12., the user: no empty space under the cars) */
 .kv-card.n1 .kv-nm { font-size: 30px; line-height: 1; }
 .kv-card.n1 .kv-nm svg { width: 28px; height: 28px; }
@@ -1906,12 +1922,13 @@ path.rt { fill: none; stroke: #ffd23a; stroke-width: 6; stroke-linejoin: round; 
    laps, coins and minutes in one box under the badge, exactly as wide as it */
 .kv-card.n1 { height: 280px; }
 .kv-card.n1.rw .kv-btm { bottom: 122px; }
-.kv-card.n1.rw .kv-car, .kv-card.n1.rw .kv-avt { display: none; }
+.kv-card.n1.rw .kv-car { display: none; }
 .kv-card.n1.lkd .kv-tro svg { width: 30px; height: 30px; }
 .kv-card.n1 .kv-cars { position: absolute; z-index: 2; left: 10px; bottom: 76px; display: flex; gap: 4px; pointer-events: none; }
 .kv-card.n1 .kv-cars .kcar { width: 58px; height: 33px; -webkit-box-reflect: below 1px linear-gradient(transparent 45%, rgba(255, 255, 255, .38)); }
 .kv-card.n1 .kv-cars .kcar::after { display: none; }
 .kv-card.n1 .kv-cars .kcar + .kcar { margin-left: 0; }
+.kcar.ni img { filter: grayscale(1) brightness(.9); opacity: .72; }   /* (P3e: a car the player does not have yet) */
 .kv-vrs { display: block; margin-bottom: 3px; color: #fff; font: 900 italic 18px/1 Inter, var(--f-ui); letter-spacing: .08em; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
 .kv-vrs.tt { font-size: 31px; letter-spacing: .04em; margin-bottom: 2px; }
 .kv-card.n1 .kv-nm { font-size: 33px; }

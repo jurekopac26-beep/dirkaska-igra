@@ -397,7 +397,7 @@ function velikost(Q, st, i) {
   check('a v1 save has no path: a pot in it ignored, a new path (the game keeps v 1 on disk and passes v 2 when its save has the pot)', m1.v === 2 && m1.money === 5 && J(m1.pot) === J(K.novaPot()));
   const m2 = K.migrate({ v: 2, money: 5, pot: { stopnja: 2.7, pokali: { a: 2.9, b: '1', c: 0, d: 0.5 }, cilji: { g: 'yes', h: 0, i: null }, prve: 'kildare', km: { mali: 1.23456, reli: '1e400', x: 0, y: -2 } } });
   check('a broken path cleaned: stage 2.7 → 2, places floored (2.9 → 2; "1", 0, 0.5 dropped), goals true, prve not a list → [], km to 3 decimals (too big, 0, negative dropped)',
-    J(m2.pot) === J({ stopnja: 2, pokali: { a: 2 }, cilji: { g: true }, prve: [], km: { mali: 1.235 }, sola: [], staro: true, zac: 1 }), J(m2.pot));
+    J(m2.pot) === J({ stopnja: 2, pokali: { a: 2 }, cilji: { g: true }, prve: [], km: { mali: 1.235 }, sola: [], staro: true, prejRed: true, zac: 1, red: 1 }), J(m2.pot));
   const st = [0, Infinity, 'x', -3, '3', null].map(s => K.migrate({ v: 2, pot: { stopnja: s } }).pot.stopnja);
   check('a stage of no use (0, Infinity, "x", -3, "3", null): stage 1', st.every(x => x === 1), J(st));
   const shapes = [[], 'x', 5, null, true].map(p => J(K.migrate({ v: 2, pot: p }).pot)).concat([[1, 2], 'x', 5, null].map(x => J(K.migrate({ v: 2, pot: { pokali: x, cilji: x, km: x, prve: x } }).pot)));
@@ -488,7 +488,7 @@ function velikost(Q, st, i) {
     champLoad();
     const o = { ${cut('karieraStart(id, diff, cars) {', "    // the career's car picker")} };
     return { start: (id) => o.karieraStart(id), champ: () => champ, vozi: () => champ && chDiff(), disk: () => disk.v, load: champLoad, S };`)(C, K, P, career, { car: 0, difficulty, control: 'tilt2' }, kept);
-  const nov = () => K.migrate(K.novo({ on: true })) || K.novo({ on: true }), odprto = () => { const c = nov(); c.pot = Object.assign(c.pot || {}, { stopnja: 5 }); return c; };
+  const nov = () => K.migrate(K.novo({ on: true })) || K.novo({ on: true }), odprto = () => { const c = nov(); c.pot = Object.assign(c.pot || {}, { stopnja: 5, pokali: { 'k-dirka-monaco': 1, 'k-cas-spa': 1 } }); return c; };   // (with the stars of CIRCUIT's start cup)
   const run = (id, difficulty, kept = null) => { try { const b = igra(kept, odprto(), difficulty); b.start(id); return { d: b.champ().diff, izb: b.champ().izb === true, v: b.vozi(), b }; } catch (e) { return { err: e.message }; } };
   const je = (L) => J(L.map(r => r.err || [r.d, r.izb ? 1 : 0, r.v])), F = 's4-finale', Z = 'z-krog', Q = 'k-start';   // [the cup's (and its prizes'), super težka the player's own pick, the race's]
   const nov1 = je([run(F, 0), run(F, 1), run(F, 2), run(F, 3), run(Z, 0), run(Z, 2), run(Z, 3), run(Q, 1), run(Q, 3)]);

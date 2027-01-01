@@ -86,7 +86,7 @@ try {
   await open(() => localStorage.setItem('apex-garage', JSON.stringify({ v: 2, g: 1, mode: 'game', car: 'ris' })));
   const m5 = await yard('ris'), r0 = await race();
   T.check('4. Single race: its own car, not the career\'s', !!m5 && m5.startsWith('ris|') && !is(m5, 'ris', RED + '|7') && r0.id === 'ris' && r0.num !== 7 && !(r0.deli && r0.deli.krilo), S({ m5, r0 }));
-  await open(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); k.pot = { stopnja: 1, pokali: {}, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100) }; localStorage.setItem('tdgp-career', JSON.stringify(k)); });
+  await open(() => { const k = JSON.parse(localStorage.getItem('tdgp-career')); k.pot = { stopnja: 1, pokali: { 'k-start': 9 }, cilji: {}, prve: [], km: {}, sola: Array(12).fill(100), zac: 1 }; localStorage.setItem('tdgp-career', JSON.stringify(k)); });
   await page.evaluate(() => { localStorage.removeItem('tdgp-champ'); window.__game.karieraStart('k-start', 1, ['ris']); });
   await page.waitForFunction(() => { const r = window.__game.race; return r && r.champ && r.player && window.__game.phase !== 'none'; }, null, { timeout: 180000 });
   const r5 = await stanje();

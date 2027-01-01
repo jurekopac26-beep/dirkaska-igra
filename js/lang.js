@@ -152,6 +152,7 @@
     'Čez rdečo tablo: zaviraj takoj.': 'Past the red board: brake at once.',
     // the sheets CIRCUIT and OPEN ROADS (js/menu.js v25: the cards, the car picker)
     'Kariera · {0} % · nadaljuj': 'Career · {0} % · continue', 'Nazaj na zemljevid kariere': 'Back to the career map', '{0} pokalov · {1} prog': '{0} cups · {1} tracks', '{0}/{1} pokalov': '{0}/{1} cups',
+    'Polna različica': 'Full version', 'Ponovi pokal': 'Repeat the cup', 'Naslednja dirka {0}/{1}': 'Next race {0}/{1}', '{0}: končno {1} mesto.': '{0}: {1} place overall.', '{0}: dirka {1}/{2}.': '{0}: race {1}/{2}.',
     'mešano vreme': 'mixed weather', '1 avto': '1 car', 'izberi 2 avta': 'pick 2 cars', 'izberi 4 avte': 'pick 4 cars', 'NADALJUJ': 'CONTINUE', 'ZNOVA': 'AGAIN', 'ZAKLENJENO': 'LOCKED', 'še {0} ★': '{0} ★ to go',
     'po ŠOLI · 1. stopnja': 'after SCHOOL · stage 1', 'po ŠOLI · 1. in 2. stopnja': 'after SCHOOL · stages 1 and 2', 'Izberi avte': 'Choose cars', 'Izberi 1 avto': 'Choose 1 car', 'Izberi 2 avta': 'Choose 2 cars', 'Izberi 4 avte': 'Choose 4 cars',
     'Vozil boš en avto.': 'You will drive one car.', 'Dirke voziš po vrsti z izbranimi avti.': 'You drive the races in turn with the chosen cars.',
@@ -439,7 +440,7 @@
     '{0}: kronometer {1}/{2}': '{0}: time trial {1}/{2}', ', končno {0} mesto.': ', {0} overall.', 'brez medalje': 'no medal', 'Ta pokal je še zaklenjen.': 'This cup is still locked.',
     'Za ta pokal izberi avto njegovega razreda.': 'For this cup choose a car of its class.',
     'Ta avto še ni tvoj: izberi avto iz garaže ali ga kupi.': 'This car is not yours yet: choose a car from your garage or buy it.', 'Prvenstvo je opuščeno.': 'The championship is given up.',
-    'HITROST': 'SPEED', 'Ta proga je samo v polni različici.': 'This track is only in the full version.', 'Proge ni bilo mogoče naložiti. Preveri povezavo.': 'The track could not be loaded. Check the connection.',
+    'HITROST': 'SPEED', 'Ta proga je samo v polni različici.': 'This track is only in the full version.', 'Ta dogodek je samo v polni različici.': 'This event is only in the full version.', 'Proge ni bilo mogoče naložiti. Preveri povezavo.': 'The track could not be loaded. Check the connection.',
     'Res opustim?': 'Really give up?', 'Tapni še enkrat, če res želiš opustiti prvenstvo.': 'Tap again if you really want to give the championship up.',
     'Sredina nagiba je nastavljena.': 'The tilt centre is set.', 'Izhod iz celotnega zaslona': 'Exit full screen',
     'Na iPhonu: Deli → Dodaj na začetni zaslon. Igra se nato z ikone odpre čez cel zaslon.': 'On the iPhone: Share → Add to Home Screen. The game then opens full screen from the icon.',
@@ -846,7 +847,7 @@
     // the sheets of the other places (js/menu.js kkKraj, 30. 12.)
     'V pripravi': 'In development', '{0} dirk · {1} prog': '{0} races · {1} tracks', '{0} dogodkov · {1} prog': '{0} events · {1} tracks', 'avto tega razreda': 'a car of this class', 'tovornjak iz depoja': 'the depot\'s truck', 'Pelji skozi obroče do cilja.': 'Drive through the rings to the finish.', 'odpre CIRCUIT in OPEN ROADS': 'opens CIRCUIT and OPEN ROADS',
     'TOVORNI DEPO': 'TRUCK DEPOT', 'LETALIŠČE': 'AIRFIELD', 'Helikopter ali letalo': 'Helicopter or plane', 'DIRKE S TOVORNJAKI': 'TRUCK RACES', 'Najprej prejšnja': 'Win the one before',
-    'Depo posodi tovornjak. 1. mesto ★★★, 2. ★★.': 'The depot lends you a truck. 1st ★★★, 2nd ★★.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
+    'Depo posodi tovornjak za vsako dirko.': 'The depot lends you a truck for every race.', 'TV SNEMANJE': 'TV FILMING', 'Premor': 'Pause', 'PREMIK': 'MOVE', 'GOR': 'UP', 'DOL': 'DOWN',
     'TV NI KUPILA POSNETKA': 'TV DID NOT BUY THE FOOTAGE', 'Brez plačila · brez zvezdic': 'No pay · no stars', 'TV JE KUPILA POSNETEK': 'TV BOUGHT THE FOOTAGE', 'SNEMAJ ZNOVA': 'FILM AGAIN',
     // Šola vožnje · vožnja skozi šolo (js/sola.js; its parts js/sola/*.js bring their own texts with Sola.add({ en }) → Lang.add)
     'Vožnja skozi šolo je končana.': 'The drive through the school is over.',
@@ -860,9 +861,11 @@
   const has = Object.prototype.hasOwnProperty;
   let cur = 'sl', REV = null;   // (REV: English -> Slovenian, for the page: a text the game wrote in English goes back)
   function tr(s, ...a) {
-    const t = cur === 'en' && has.call(EN, s) ? EN[s] : s;
-    return a.length ? t.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')) : t;
+    return slots(cur === 'en' && has.call(EN, s) ? EN[s] : s, a);
   }
+  const slots = (t, a) => (a.length ? t.replace(/\{(\d+)\}/g, (m, k) => (a[+k] != null ? String(a[+k]) : '')) : t);
+  // always English, whatever the language is set to: the career's part of the menu, as all of the menu (the user, 1. 1. 2027)
+  const trEn = (s, ...a) => slots(has.call(EN, s) ? EN[s] : s, a);
   // a definition's own English (a track, a championship, a famous jump: o.en = { name, desc, ... }), else its Slovenian
   const of = (o, k) => (o ? (cur === 'en' && o.en && o.en[k] != null ? o.en[k] : o[k]) : '');
   // numbers: thousands (3.048 / 3,048), a decimal point (1,9 / 1.9), money (the game's only money is coins, kovančki: 12.300 🪙 /
@@ -914,7 +917,7 @@
     if (typeof document !== 'undefined') document.documentElement.lang = cur;
   }
   const add = (o) => { if (o && typeof o === 'object') for (const k in o) if (!Object.prototype.hasOwnProperty.call(EN, k) && typeof o[k] === 'string') EN[k] = o[k]; };   // (more English at run time: the parts of Šola vožnje, js/sola.js; a text already here stays)
-  const api = { tr, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
+  const api = { tr, trEn, of, thou, dec, eur, COIN, ord, place, apply, set, add, EN, SAME, get cur() { return cur; }, get locale() { return cur === 'en' ? 'en-GB' : 'sl-SI'; } };
   if (typeof window !== 'undefined') window.Lang = api;
   if (typeof module !== 'undefined') module.exports = api;
 })();
