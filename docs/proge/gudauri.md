@@ -364,7 +364,7 @@ Cel krog potem, 22 avtov:
 | Suho, podnevi, vsakih 20 m | 256 | 202 / 590 | 262 (1390 m) | 888 tisoč (920 m) |
 | Dež, ponoči, vsakih 50 m | 103 | 225 / 578 | 280 (1400 m) | 835 tisoč (4300 m) |
 
-- **Rastje samo v kadru** (`js/perf-rastje.js`): kos terena je prej risal vse svoje krošnje, debla, grme in kamne, tudi če je bil v kadru samo z robom; zdaj se pred vsako sliko naberejo tiste, ki so v kadru ali mečejo vanj senco. Trave ta način ne zajame, ostala je po kosih.
+- **Rastje samo v kadru** (`js/perf-rastje.js`): kos terena je prej risal vse svoje krošnje, debla, grme in kamne, tudi če je bil v kadru samo z robom; zdaj se pred vsako sliko naberejo tiste, ki so v kadru ali mečejo vanj senco. Trave ta način ne zajame, ostala je po kosih. Lažja oblika daljnega rastja je prepis bližnje z barvami vred; ko letni čas bližnjo prebarva, se naredi znova (dirka, začeta pozimi, nato izbrano poletje).
 - **Dlje od 180 m** imajo rastline lažjo obliko (`treeLite` v `js/world-prelaz.js`), z istim obrisom in istimi barvami. Domneva: meja 180 m, izbrana po primerjavi slik; pri 200 m ima slika pri 920 m jeseni 905 tisoč oglišč.
 - **Videz:** razlika več kot 2 od 255 je v največ 0,17 % slikovnih pik (940 m; drugod manj), več kot 24 od 255 v največ 142 od 1,44 milijona. Trasa, višine, fizika in rastišča so enaki; NIZKA je nespremenjena.
 - **Čas slike** (programski izris, 1600 × 900, 22 avtov, izmenično prej in potem): 900 m 1824 → 1609 ms (−12 %), 4350 m 1610 → 1560 ms (−3 %); delo JS na sliko je enako (19–21 ms).

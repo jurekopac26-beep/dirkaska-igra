@@ -58,10 +58,15 @@
     if (cam && e.cd) m.customDepthMaterial = e.po ? leaf(e.cd) : e.cd;
     w.root.add(m); return P;
   }
-  const LITE = new WeakMap();
-  function lighter(e) {   // the lighter shape of this kind, when it saves a quarter of the points or more
-    let l = LITE.get(e.pos); if (l === undefined) { l = e.pos.count > 60 ? API.treeLite(e.S[0].m.geometry) : null; if (l && l.index.count > 0.75 * (e.idx ? e.idx.count : e.pos.count)) l = null; LITE.set(e.pos, l); }
-    return l;
+  const LITE = new WeakMap(), paint = (e) => e.S[0].m.geometry.attributes.color || e.pos;
+  function lighter(e) {   // the lighter shape of this kind, when it saves a quarter of the points or more, in the colours the plants have now: made again once the season has painted them (stale)
+    const C = paint(e); let R = LITE.get(C);
+    if (!R || (R.l && R.v !== C.version)) {
+      let l = e.pos.count > 60 ? API.treeLite(e.S[0].m.geometry) : null; if (l && l.index.count > 0.75 * (e.idx ? e.idx.count : e.pos.count)) l = null;
+      if (l && l.attributes.color) l.attributes.color.noSeason = true;   // (js/render.js, seasonWorld: it paints the plants' own shape, this one is its copy)
+      LITE.set(C, R = { l, v: C.version });
+    }
+    e.hue = R.v; return R.l;
   }
   function make(w, cfg) {
     const V = kinds(w, cfg.pick);
@@ -80,7 +85,7 @@
       if (e.pair) w.shadowLo.splice(w.shadowLo.indexOf(e.pair), 1);
     }
   }
-  const near = (a, b) => a.d - b.d, stale = (V) => V.some((e) => e.S.some((s) => s.m.material !== e.mat || (s.m.customDepthMaterial || null) !== e.cd));
+  const near = (a, b) => a.d - b.d, stale = (V) => V.some((e) => (e.c && e.hue !== paint(e).version) || e.S.some((s) => s.m.material !== e.mat || (s.m.customDepthMaterial || null) !== e.cd));
   function fill(e, P, planes, sun, cx, cy, cz, lod) {
     const L = e.L; L.length = 0;
     for (const s of e.S) {
