@@ -262,7 +262,7 @@
       career = Kariera.diffIzbran(careerNew()); careerSave(); careerLoad(); potZamenjaj(); champ = null; champSave(); try { localStorage.removeItem(champKey() + '-caka'); } catch (_) { } champSwap();
       S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
     };
-    return Promise.race([Shramba.snap('kariera').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)
+    return Promise.race([Shramba.snap('kariera').catch(() => null), new Promise((r) => setTimeout(r, 15000))]).then(go);   // (the copy first, at most 15 s: on a busy machine 3 s ran out before it was written)
   }
   // its row: the button, or (ask) what is lost with Začni znova and Prekliči; not while a race is paused
   function nkRow(ask) {
@@ -2792,7 +2792,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       try { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v8', '1'); } catch (_) { }
       stHold = true; location.reload();
     };
-    Promise.race([Shramba.snap('uvoz').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)
+    Promise.race([Shramba.snap('uvoz').catch(() => null), new Promise((r) => setTimeout(r, 15000))]).then(go);   // (the copy first, at most 15 s: on a busy machine 3 s ran out before it was written)
     return true;
   }
   // the saved game kept safe (js/shramba.js) on screen. The results: from the fifth race (or time trial) on, an offer to save the profile

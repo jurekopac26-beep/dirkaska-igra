@@ -1,4 +1,4 @@
-// @run 400 s
+// @run 500 s
 // @run with ^js/garage-shop\.js$|^js/garage\.js$|^js/garage-anim-deli\.js$|^js/garage-klik\.js$|^js/garage3d\.js$|^js/deli/streha\.js$|^js/data/deli\.js$|^garaza\.html$
 // The roof's two parts in the garage's shop (K154, 24. 12. 2026): streha (the sunroof) and stresna_zajemalka (the roof scoop).
 // 1. The shop sells both, with the names and the prices of js/data/deli.js.
@@ -6,6 +6,8 @@
 //    rest the sunroof's), the tile tapped is on the car at once; bought (the money down by its price), on the car; »Serijsko« takes it off
 //    (the car as before); fitted again free. (29. 12. 2026: the choices beside the car, js/garage-klik.js, instead of the old menu.)
 // 3. On a car whose roof carries neither (Medved, Strelica, Vidra; Jelen and Zmaj have both places now): the roof opens nothing, the shop does not offer them.
+// One car of the three a file (2. 1. 2027: all in one took 1766 s on GitHub's machine, the limit is 30 min): Kolibri here, Merjasec in -2, Ris and the
+// cars without the two places in -3. All at once: DEL=vse
 //   node tests/browser/garage-streha-trgovina.test.mjs
 import { serve, launch, checker } from './lib.mjs';
 
@@ -13,6 +15,7 @@ const T = checker('the roof\'s two parts in the garage\'s shop');
 const srv = await serve();
 const browser = await launch();
 const SHOT = process.env.SHOT_DIR || '';
+const DEL = process.env.DEL || '1', del = (n, ids) => DEL === 'vse' || DEL === n ? ids : [];
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -38,7 +41,7 @@ try {
     return { car: cv.M.id, money: g.S.money, part: c.parts[el] || null, deli: (cv.spec.deli && cv.spec.deli[el]) || 0, n, menu: GarageKlik.M.st.el, btn: (document.querySelector('#g-klik .gk-gl') || {}).textContent || '', on: (document.querySelector('#g-klik .gk-moz .on') || { dataset: {} }).dataset.a || '' }; }, [id, el]);
   const tap = async (p) => { await page.evaluate(([x, y]) => __garage.onTap(x, y), p); await settle(20); };
   const shut = async (id, el) => { const open = await state(id, el); await press('zapri'); await settle(20); return Object.assign(await state(id, el), { open }); };   // (the meshes are counted with the choices shut: the blue edge has some of its own)
-  for (const id of ['kolibri', 'merjasec', 'ris']) {
+  for (const id of [...del('1', ['kolibri']), ...del('2', ['merjasec']), ...del('3', ['ris'])]) {
     await car(id);
     for (const el of ELS) {
       const R = await roof(), s0 = await state(id, el);
@@ -59,7 +62,7 @@ try {
       await page.evaluate(([id, el]) => { const g = __garage; delete g.S.cars[id].parts[el]; g.render(); Garage3D.show(Object.assign({}, Garage3D.cur.spec, { deli: {} })); g.advance(2); }, [id, el]);   // (the next part on the bare car)
     }
   }
-  for (const id of ['medved', 'strelica', 'vidra']) {
+  for (const id of del('3', ['medved', 'strelica', 'vidra'])) {
     await car(id);
     const r = await page.evaluate((id) => ({ car: Garage3D.cur.M.id, shows: ['streha', 'stresna_zajemalka'].map(el => __garage.shows(el, id)) }), id), R = await roof();
     T.check(`${id}: its roof carries neither: nothing to tap, not offered`, r.car === id && !r.shows[0] && !r.shows[1] && !Object.keys(R).length, JSON.stringify({ r, R }));
