@@ -30,7 +30,7 @@ for (const [id, of] of RIGS) {
   const own = Object.keys(A.def.mounts || {}).filter(k => !(k in (B.def.mounts || {})));
   const of2 = (d, k) => k === 'mounts' ? Object.fromEntries(Object.entries(d.mounts || {}).filter(([q]) => !more.includes(q))) : d[k];
   // (HRAST's own numbers in three of the train's places: the wing narrower (its ends clear of the stacks' tips), the panes between its feet, the front hooks clear of the bumper's lip)
-  const tweak = id === 'hrast' ? { krilo: { w: 0.68 }, streha: { wr: 0.52 }, vlecne_kljuke: { f: [3.12, 0.955, 0.42] } } : {}, bm = Object.assign({}, B.def.mounts);
+  const tweak = id === 'hrast' ? { krilo: { w: 0.68 }, antena: { whip: 0.55 }, streha: { wr: 0.52 }, vlecne_kljuke: { f: [3.12, 0.955, 0.42] } } : {}, bm = Object.assign({}, B.def.mounts);
   for (const k of Object.keys(tweak)) bm[k] = Object.assign({}, bm[k], tweak[k]);
   const base = (k) => k === 'mounts' ? bm : B.def[k];
   const diff = ['partNames', 'parts', 'mounts'].filter(k => !same(of2(A.def, k), base(k))).concat(same(own.sort(), more) ? [] : ['its own: ' + own.join(' ')]);

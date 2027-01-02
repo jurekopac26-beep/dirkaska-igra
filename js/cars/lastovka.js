@@ -73,7 +73,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
       zaluzije: { x0: -6.006, y0: 2.29, x1: -6.006, y1: 2.91, w: 0.96, part: 'body' },
       // the rear: the exhaust under the bumper, the boot's trims over the engine's cover, the tow points; the flaps behind the front
       // wheels and behind the tag axle
-      auspuh: { x: -6.03, y: 0.33, z: 0.7, r: 0.05, len: 0.2, part: 'body', drum: 0.485, drumX: -5.6, pipe: 0.5, pipeX: -4.4, valve: true, hang: 0.46 },
+      auspuh: { x: -5.96, y: 0.33, z: 0.7, r: 0.05, len: 0.2, part: 'body', drum: 0.485, drumX: -5.6, pipe: 0.5, pipeX: -4.4, valve: true, hang: 0.46 },
       prtljaznik: { x: [-6.0, -5.98], w: 0.8, face: [-6.008, 1.45, 2.1], part: 'body' },
       vlecne_kljuke: { f: [6.032, 0.5, 0], r: [-6.032, 0.6, 0.3], tube: [6.032, null] },
       lovilci_blata: { x: [2.72, -5.2], z: [0.92, 1.24], y: [0.5, 0.2], parts: ['body', 'body', 'body', 'body'] },

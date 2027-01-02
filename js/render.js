@@ -6080,7 +6080,7 @@ const Render = (function () {
   function zaslonFeed(dt) {
     const Z = world && world.dyn && world.dyn.zaslon; if (!Z || !World.zaslon || snapping || !curTrack) return;
     zsX.race = curRace; zsX.dt = dt; zsX.tier = tierNow; zsX.low = saverK < 1; zsX.cam = camera;
-    if (!World.zaslon.step(Z, zsX)) return;
+    const on = World.zaslon.step(Z, zsX); zsX.race = null; if (!on) return;   // (the race not kept here: through it the left world would stay in memory)
     const F = scene.fog, fn = F.near, ff = F.far, r = Math.max(0, wet), dC = Math.max(60, Z.dist || 0) * ((THEMES[themeId] || {}).fogK || 1), C = Z.cam;
     F.near = dC * (1.35 - 0.4 * r); F.far = dC * (5.5 - 1.6 * r);
     { const fr = Math.min(900, F.far + 40); if (Math.abs(C.far - fr) > 5) { C.far = fr; C.updateProjectionMatrix(); } }   // (nothing past the haze drawn into it)
@@ -9296,7 +9296,7 @@ const Render = (function () {
     const K = v.kit, a = v.body.geometry.attributes.position.array, T = [];
     if (k < 2 && K) { for (const [s, e, host] of (v.body.geometry.userData.lamps || {})[k ? 'FR' : 'FL'] || []) if (!K.dead[host]) for (let i = s * 3; i < e * 3; i++) T.push(a[i]); }
     else if (k < 2) {
-      const S = v.lampT && v.lampT[k], L = v.lens[k]; if (S && S.g === v.body.geometry) for (const o of S.o) for (let i = o; i < o + 9; i++) T.push(a[i]);
+      const S = v.lampT && v.lampT[k], L = v.lens[k]; if (S && S.g === v.body.geometry) for (const o of S.o) for (let i = o; i < o + 9; i++) T.push((i - o) % 3 < 2 ? a[i] : k ? Math.max(0, a[i]) : Math.min(0, a[i]));   // (a nose pushed aside: the opening still only to the car's middle)
       if (!T.length && L && L.userData.hid) { L.updateMatrix(); const g = L.geometry, q = g.attributes.position, w = new THREE.Vector3(); for (let i = 0; i < (g.index ? g.index.count : q.count); i++) { w.fromBufferAttribute(q, g.index ? g.index.array[i] : i).applyMatrix4(L.matrix); T.push(w.x, w.y, w.z); } } }
     else if (K) { const P = K.tailP && K.tailP[k === 2 ? 'L' : 'R'], h = kitTailHost(K.E)[k === 2 ? 'L' : 'R']; if (P && !K.dead[h]) for (let i = 0; i < P.length; i++) T.push(P[i]); }
     else if (v.tailT && v.tailG === v.tail.geometry) { const t = v.tail.geometry.attributes.position.array, w = v.tail.position; for (const o of v.tailT) if (o.k === k) for (const i of o.q) T.push(t[i * 3] + w.x, t[i * 3 + 1] + w.y, t[i * 3 + 2] + w.z); }

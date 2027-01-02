@@ -3,14 +3,14 @@
 // outline, on the track's whole world (the crowds, the scenes' people, a world's own figures). When the car has gone they are all back in their
 // places, standing as they stood; with the car far away nobody moves. On the first track with people the same in a real recording: the player's car
 // is driven off the road through groups of them in the race, then the replay plays it, jumps about in it, stands still and plays at double speed.
-//   node tests/browser/gledalci-beg.test.mjs        about 12 groups a track, spread over it; PROGE=seoul,spa: only these tracks; DEL=1/4: a quarter
-//                                                  of them; VSE=1: every group; KOS=1/3: a third of a track's groups
+//   node tests/browser/gledalci-beg.test.mjs        about 12 groups a track, spread over it; PROGE=seoul,spa: only these tracks; DEL=1/1: all of
+//                                                  them (by itself the 1st quarter; the others: gledalci-beg-2 to -4); VSE=1: every group; KOS=1/3: a third of a track's groups
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO, serve, launch, openGame, checker, izbrane } from './lib.mjs';
 
 const ALL = fs.readdirSync(path.join(REPO, 'js', 'tracks')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
-const [dk, dn] = (process.env.DEL || '1/1').split('/').map(Number), MOST = process.env.VSE ? 1e9 : 12, KOS = (process.env.KOS || '1/1').split('/').map(Number);
+const [dk, dn] = (process.env.DEL || '1/4').split('/').map(Number), MOST = process.env.VSE ? 1e9 : 12, KOS = (process.env.KOS || '1/1').split('/').map(Number);
 const T = checker('people out of the car\'s way');
 const srv = await serve(), browser = await launch();
 const bad = [];   // (an error on the page: the track will not load, no waiting for it)

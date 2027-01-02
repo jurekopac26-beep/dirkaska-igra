@@ -16,6 +16,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
   const MORE = () => ({
     auspuh: { stacks: { x: -0.56, zs: 0.98, r: 0.075, top: 3.23, shield: [1.93, 0.94, 0.03] }, part: 'body' },
     krilo: Object.assign({}, BASE().mounts.krilo, { w: 0.68 }),   // (a little narrower than the train's: its ends clear of the stacks' widest tips)
+    antena: Object.assign({}, BASE().mounts.antena, { whip: 0.55 }),   // (the whip's foot a little further forward than the train's: its tip ahead of that wing's feet)
     streha: Object.assign({}, BASE().mounts.streha, { wr: 0.52 }),   // (the panes a little narrower than the train's: between that wing's feet)
     vlecne_kljuke: Object.assign({}, BASE().mounts.vlecne_kljuke, { f: [3.12, 0.955, 0.42] }),   // (a little higher than the train's: over the splitters)
     prtljaznik: { boxes: { x: [-1.4, -0.72], y: 1.19, z: [0.55, 1.1], rail: [0.45, 1.18] }, part: 'body' },
