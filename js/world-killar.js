@@ -17,7 +17,10 @@
     vrPrep, vrStubH, vrWater, parkOn, ownRnd
   } = API;
   let LOD, T;   // (World's, for the build under way)
-  API.sync.push(() => { ({ LOD, T } = API); klRM.length = 0; klRn = false; UNW = UNC = null; });   // (klRM's materials hold the whole world they are from: not through the other tracks; nor the creeks' and drops' tables)
+  API.sync.push((other) => {   // (klRM's materials hold the whole world they are from: not through the other tracks; nor the creeks' and drops' tables)
+    ({ LOD, T } = API); klRM.length = 0; klRn = false; UNW = UNC = null;
+    if (other) { klGT = klCT = klPT = klVT = klBT = null; if (ukNetT) { ukNetT.dispose(); ukNetT = null; } }   // (nor the pictures' pixels: with the same track again they are still here)
+  });
 
   /* ================= UNCOMPAHGRE (theme 'uncompahgre') =================
      The Uncompahgre Gorge (Colorado): U.S. Route 550 south of Ouray, the Million Dollar Highway, on a shelf cut into the cliffs of the San Juan

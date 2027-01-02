@@ -34,6 +34,7 @@
     const WC = [[0.24, 0.5, 0.7], [0.3, 0.58, 0.5], [0.56, 0.6, 0.64]], CAN = [[0.92, 0.92, 0.9], [0.78, 0.2, 0.16], [0.2, 0.42, 0.72], [0.92, 0.74, 0.2]];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
     const pt = (s, side, ex) => { const i = T.idx(s), o = side * ((side > 0 ? T.br[i] : T.bl[i]) + ex), x = T.px[i] + T.nx[i] * o, z = T.pz[i] + T.nz[i] * o;
@@ -58,11 +59,11 @@
     const crew = (x, z, fx, fz, col) => { if (!figures(x, z, 0.7) && crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: 0 }, 1)) st.crew++; };
 
     /* ---- the pieces ---- */
-    const extinguisher = (g, x, y, z) => { cyl(g, x, y, z, 0.1, 0.52, 6, RED, lite(RED, 1.1)); cyl(g, x, y + 0.52, z, 0.03, 0.1, 4, DARK); };
-    const broom = (g, x, y, z, rot) => { box(g, x, y, z, 0.42, 0.1, 0.12, rot, [0.24, 0.22, 0.2], null, true); box(g, x, y + 0.1, z, 0.03, 1.3, 0.03, rot, [0.62, 0.5, 0.32], null, true); };
-    const fireBoard = (g, x, y, z, rot) => {   // the circuit's mark of an extinguisher: a white board on a pole, a red extinguisher on it, its faces to the track and away
+    const extinguisher = P11('gasilnik_kul', (g, x, y, z) => { cyl(g, x, y, z, 0.1, 0.52, 6, RED, lite(RED, 1.1)); cyl(g, x, y + 0.52, z, 0.03, 0.1, 4, DARK); });   // P11
+    const broom = P11('trak', (g, x, y, z, rot) => { box(g, x, y, z, 0.42, 0.1, 0.12, rot, [0.24, 0.22, 0.2], null, true); box(g, x, y + 0.1, z, 0.03, 1.3, 0.03, rot, [0.62, 0.5, 0.32], null, true); });   // P11
+    const fireBoard = P11('tabla_1', (g, x, y, z, rot) => {   // the circuit's mark of an extinguisher: a white board on a pole, a red extinguisher on it, its faces to the track and away   // P11
       box(g, x, y, z, 0.05, 1.5, 0.05, rot, POLE, null, true); box(g, x, y + 1.5, z, 0.5, 0.64, 0.04, rot, WHITE, null, true);
-      box(g, x, y + 1.57, z, 0.15, 0.36, 0.07, rot, RED, null, true); box(g, x - Math.cos(rot) * 0.03, y + 1.93, z - Math.sin(rot) * 0.03, 0.2, 0.07, 0.07, rot, RED, null, true); };
+      box(g, x, y + 1.57, z, 0.15, 0.36, 0.07, rot, RED, null, true); box(g, x - Math.cos(rot) * 0.03, y + 1.93, z - Math.sin(rot) * 0.03, 0.2, 0.07, 0.07, rot, RED, null, true); });   // P11
     const firePoint = (p) => {   // a supplementary fire point between two posts: two extinguishers on a stand under the board
       const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.02, c = Math.cos(p.rot), s = Math.sin(p.rot);
       box(g, p.x, y, p.z, 0.7, 0.62, 0.36, p.rot, [0.55, 0.56, 0.58], null, true); extinguisher(g, p.x - c * 0.18, y + 0.62, p.z - s * 0.18); extinguisher(g, p.x + c * 0.18, y + 0.62, p.z + s * 0.18);
@@ -104,18 +105,18 @@
         const [kx, kz] = at(-2.2, 0.1); box(g, kx, y + 1.5, kz, 0.06, 0.8, 0.06, rot, DARK, null, true); }   // (the hook's cable)
       { const [x, z] = at(-1.6, 0); box(g, x, y + 0.92, z, 4.8, 0.16, 2.4, rot, [0.6, 0.61, 0.63], [0.52, 0.53, 0.55], true); }   // the bed
       for (const b of [-1, 1]) { const [x, z] = at(-1.6, b * 1.18); box(g, x, y + 1.08, z, 4.8, 0.1, 0.06, rot, AMBER, null, true); } };   // its edges
-    const toilet = (p, col, r) => {   // a portable toilet, its door to the path
+    const toilet = P11('wc_kul', (p, col, r) => {   // a portable toilet, its door to the path   // P11
       const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03;
       box(g, p.x, y, p.z, 1.15, 2.22 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.22, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true);
-      box(g, p.x - Math.cos(r) * 0.58, p.y + 0.12, p.z - Math.sin(r) * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); st.wc++; };
-    const canopy = (p, col, rot, Wd, Dp, fs) => {   // a canopy in one colour on its legs (food and drink: no lettering); fs: its front's side
+      box(g, p.x - Math.cos(r) * 0.58, p.y + 0.12, p.z - Math.sin(r) * 0.58, 0.04, 1.85, 0.72, r, lite(col, 1.25), null, true); st.wc++; });   // P11
+    const canopy = P11('sotor', (p, col, rot, Wd, Dp, fs) => {   // a canopy in one colour on its legs (food and drink: no lettering); fs: its front's side   // P11
       const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), y = lowY(p, Math.max(Wd, Dp) / 2) - 0.03, hw = Wd / 2 - 0.05, hd = Dp / 2 - 0.05;
       for (const [u, v] of [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, 2.3 + p.y - y, 0.07, rot, POLE, null, true);
       box(g, p.x, p.y + 2.22, p.z, Wd + 0.06, 0.3, Dp + 0.06, rot, col, null, true);
       for (const v of [-0.25, 0.25]) box(g, p.x - s * v * Dp, p.y + 2.52, p.z + c * v * Dp, Wd + 0.06, 0.38, Dp * 0.52, rot, lite(col, 1.08), null, true);   // its pitched top, in two slabs
       box(g, p.x - s * hd * 0.7 * fs, y, p.z + c * hd * 0.7 * fs, Wd - 0.4, 0.95 + p.y - y, 0.5, rot, [0.86, 0.86, 0.84], null, true);   // the counter at its front
-      st.can++; };
-    const aidTent = (p, rot, fs) => {   // a first-aid post: a white tent closed on three sides, a cot inside, over its open front the green board with the white cross
+      st.can++; });   // P11
+    const aidTent = P11('sotor', (p, rot, fs) => {   // a first-aid post: a white tent closed on three sides, a cot inside, over its open front the green board with the white cross   // P11
       const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), y = lowY(p, 1.7) - 0.03, h = 2.25 + p.y - y, W = 3.2, at = (u, v) => [p.x + u * c - v * s * fs, p.z + u * s + v * c * fs];
       { const [x, z] = at(0, -1.58); box(g, x, y, z, W, h, 0.05, rot, WHITE, null, true); }
       for (const u of [-1.58, 1.58]) { const [x, z] = at(u, 0); box(g, x, y, z, 0.05, h, W, rot, lite(WHITE, 0.97), null, true); }
@@ -123,13 +124,13 @@
       for (const v of [-0.25, 0.25]) box(g, p.x - s * v * W, p.y + 2.48, p.z + c * v * W, W + 0.1, 0.36, W * 0.52, rot, lite(WHITE, 1.04), null, true);
       { const [x, z] = at(-0.7, -0.7); box(g, x, y, z, 1.9, 0.46 + p.y - y, 0.62, rot, [0.82, 0.84, 0.86], [0.9, 0.9, 0.88], true); }
       { const [x, z] = at(0, 1.62); box(g, x, p.y + 2.48, z, 0.9, 0.9, 0.05, rot, GREEN, null, true); box(g, x, p.y + 2.84, z, 0.62, 0.18, 0.09, rot, WHITE, null, true); box(g, x, p.y + 2.62, z, 0.18, 0.62, 0.09, rot, WHITE, null, true); }
-      st.aid++; };
-    const steelFence = (p, rot) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet
+      st.aid++; });   // P11
+    const steelFence = P11('zapora', (p, rot) => {   // a crowd-control fence: 2.5 m x 1.1 m of galvanised tube on two feet   // P11
       const g = G(p.x, p.z), c = Math.cos(rot), s = Math.sin(rot), y = p.y - 0.03;
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) box(g, p.x + c * k * 0.3, y + 0.2, p.z + s * k * 0.3, 0.03, 0.86, 0.03, rot, STEEL, null, true);
-      st.fen++; };
+      st.fen++; });   // P11
 
     /* ---- the posts' kit (all options): beside each cabin ---- */
     for (const [x0, z0, i, side] of K.posts) {

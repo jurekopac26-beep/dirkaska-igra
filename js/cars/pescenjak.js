@@ -107,6 +107,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // parts; the engine, the gearbox and the frame's front in the inner block. The livery: the paint, a stripe down the middle (bonnet,
     // roof, spine) and along the sides; the start number on the spine and on the cockpit's sides
     look: {
+      frames: { unseen: '2300,609,547 2300,609,-547 2300,671,547 2300,671,-547' },   // (the nose's four triangles of no area)
       body: { len: 4.6, wid: 2.3, roofY: 1.66,
         //       x       w     yb    ybelt  wt    yt    cr     kind  tuck
         secs: [[-2.3, 0.78, 0.62, 0.9, 0.74, 0.95, 0.01, 'b', 0.08],      // the tail: narrow (the rear tyres stand out past it)

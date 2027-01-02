@@ -154,12 +154,12 @@
  "world": {
   "ngorongoro": {
    "meshes": 1157,
-   "verts": 1147685,
+   "verts": 1148096,
    "instances": 57818,
-   "props": 64,
+   "props": 497,
    "crowd": 76,
-   "world": "45be1259",
-   "propsHash": "a826b6f4",
+   "world": "6aae1a1b",
+   "propsHash": "16707e58",
    "floor": "d30cfdac/6860",
    "groups": {
     "-:MeshLambertMaterial": "832678a4",
@@ -182,8 +182,8 @@
     "ao:MeshBasicMaterial": "40670258",
     "tyremarks:MeshBasicMaterial": "cdd714e2",
     "-:MeshBasicMaterial": "67cbaf17",
-    "parkirani-blizu:MeshPhongMaterial": "f7fcb571",
-    "parkirani-dalec:MeshPhongMaterial": "4fef9b31"
+    "parkirani-blizu:MeshPhongMaterial": "a56091ae",
+    "parkirani-dalec:MeshPhongMaterial": "e5c236c7"
    }
   }
  }

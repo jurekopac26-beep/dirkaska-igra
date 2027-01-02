@@ -99,6 +99,7 @@ var VEHICLE_DEFS = VEHICLE_DEFS || [];
     // the dive planes on the bumper's corners, the diffuser, the wing on its swan necks. The livery: the paint, twin stripes over the top in
     // the stripe colour, the aero parts and the skirts in black carbon, the start number on the roof and on both doors (K.number)
     look: {
+      frames: { unseen: '-620,1189,-482 -620,1198,-363 -620,1208,-77 -620,1208,77 -620,1198,363 -620,1189,482 1682,800,-100 1664,803,-150 1682,800,100 1664,803,150 1700,807,-80 1700,807,80 -620,1140,-657 -620,1155,-641 -200,971,-718 -920,985,-850 -920,1075,-732 -620,1140,657 -620,1155,641 -200,971,718 -920,985,850 -920,1075,732 2240,664,-600 2240,668,-700 2322,487,-610 2322,513,-710 2240,664,600 2240,668,700 2322,487,710 2322,513,610', max: 34 },   // (room for the panes' frames: tools/okvirji-sip.js)
       body: { len: 4.7, wid: 2.05, wz: 0.19,
         //       x      w     yb    ybelt  wt    yt     cr     kind  tuck
         secs: [[-2.35, 0.90, 0.34, 0.80, 0.84, 0.96, 0.01, 'b', 0.10],    // the tail panel (the cap): the lamps across its top

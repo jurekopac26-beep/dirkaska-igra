@@ -8,5 +8,6 @@ window.GarazaMotorSeznam = [
   'titan', 'orel', 'tiger', 'skobec', 'lm', 'mrmot', 'formula', 'lev', 'kamen', 'cisterna',
   'gams', 'zrcalni', 'zmaj', 'skorpijon',
   'vortex', 'pico', 'strega', 'p206', 'pmestni', 'pobli', 'pkompaktnix', 'pdruzinski', 'pkompaktni', 'pmalix',
-  'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina'
+  'postri', 'pkupex', 'pterenec', 'pokrogli', 'pelektricni', 'plimuzina',
+  'avtovoz', 'vetrnica', 'hrast', 'lastovka', 'gasilec'
 ];

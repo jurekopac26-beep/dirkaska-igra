@@ -809,6 +809,259 @@ const World = (function () {
       return !!(T.def.pit && (T.pitAt(s) || T.pitAt(s + 25) || T.pitAt(s - 25)));
     } }));
   }
+  // P11, the trackside things of the shared table (js/trki/predmeti.js): a world puts one where it stood drawn into its scenery, and Core and
+  // Render take it from there: it is knocked over, bursts or stands fast by its kind. (x, y, z): its foot, y the ground under it; yaw: its
+  // local +x, as box()'s rot; tint: its colour against the table's; podR: it stands on a slab that wide (its floor y within it).
+  function predmet(out, kind, x, y, z, yaw, tint, podR) { out.props.push({ kind, x, y, z, yaw: yaw || 0, prosto: true, tint: tint || null, podR: podR || 0 }); }
+  function trdno(out, x, z, r, drevo) { out.props.push(drevo ? { kind: 'trdno', x, z, r, drevo: 1 } : { kind: 'trdno', x, z, r }); }   // (a thick trunk, a steel post in concrete: a car runs into it)
+  // a piece of the drawn scenery that a car can knock over (a small tree, a board on posts; kind: a 'kul' kind of the table): it stays drawn
+  // as it is, in the mesh it was built into, and Render moves its vertices with it (kosPose). kulisa() where it stands (as predmet), then
+  // kos(it, g, n0, n1) after each part of it drawn into a GB g, vertices n0 to n1 (to the end without n1): their places are kept, and the
+  // vertices are found again by them in the finished meshes, whatever the world does with its chunks after
+  function kulisa(out, kind, x, y, z, yaw, i) { const it = { kind, x, y, z, yaw: yaw || 0, i: i >= 0 ? i : -1, prosto: true, kos: [] }; out.props.push(it); return it; }
+  function kos(it, g, n0, n1) { const P = g.P, e = (n1 >= 0 ? n1 : P.length / 3) * 3; for (let i = n0 * 3; i < e; i++) it.kos.push(P[i]); }   // (the places of the piece's vertices: see kosFind in js/render.js)
+  function predmetiTla(out, tla) { (out.props || (out.props = [])).tla = tla; (out.propFloor || (out.propFloor = () => 0)).tla = tla; }   // (the ground under those things when they fall: the world's own, (x, z) -> y)
+  // P11, the loose things of a race day and other small things a world draws with a helper of its own (a cone, a stake, a barricade, a
+  // canopy): W = p11(scen, ..., tla) once per world (its chunk stores; tla: its ground (x, z) -> y, for when they fall), then each helper is
+  // wrapped where it is defined, name = W('<kind>', (args) => { ... }): whatever one call of it draws into those stores becomes one kulisa
+  // of that kind (its place, foot and heading are measured from the vertices drawn: the smallest rectangle around them, +x along its
+  // longer side), or with kind 'trdno' a row of solid posts along it (a concrete block, a scaffold). kind may be a function
+  // (length, width, height, args) -> kind or null (left as scenery). A wrapped helper called inside another belongs to the outer one.
+  // The list waits in P11L and joins the world's props in finish().
+  const P11L = []; let P11T = null, P11D = 0;
+  function p11Reset() { P11L.length = 0; P11T = null; P11D = 0; }
+  function p11Flush(o) { if (P11L.length) { const L = o.props || (o.props = []); for (const it of P11L) L.push(it); } if (P11T && o.props && !o.props.tla) predmetiTla(o, P11T); p11Reset(); }
+  // Kinds by measured size (l the longer side, w the shorter, h the height): a stake alone or a stake with its span of tape; a canopy on
+  // four legs, a bigger tent on six, a marquee (anchored frame, stays); a barricade or what is too long for one (a row: stays).
+  const P11K = { trak: (l) => l < 1.5 ? 'kol_kul' : l < 4.4 ? 'trak_kul' : l < 7.5 ? 'trak_d' : null, sotor: (l) => l <= 4.4 ? 'sotor_kul' : l <= 7.6 ? 'sotor_v' : 'trdno',
+    zapora: (l) => l <= 3.4 ? 'zapora_kul' : l <= 7 ? 'zapora_d' : 'trdno', voda: (l) => l <= 2.6 ? 'zapora_voda' : 'trdno',
+    bala: (l) => l <= 1.6 ? 'bala_kul' : l <= 2.8 ? 'bala_v' : 'trdno', gume: (l) => l <= 0.95 ? 'gume_kul' : l <= 2.6 ? 'gume_v' : 'trdno',
+    kos: (l, w, h) => l <= 0.5 ? 'kos_stebricek' : l <= 0.9 && h <= 1.3 ? 'kos_kul' : 'trdno', klop: (l) => l <= 2.4 ? 'klop_kul' : 'trdno', svetilka: (l, w, h) => h <= 9.5 ? 'svetilka_kul' : 'trdno' };   // (a settlement's small things beside the road: a basket on a post or a bin, a bench, a street lamp; kos(kind, f, x, z): the foot's place, where the thing's middle is not it)
+  function p11Put(kind, kos, args, pos) {
+    let y0 = Infinity, y1 = -Infinity, B = null;
+    for (let i = 1; i < kos.length; i += 3) { if (kos[i] < y0) y0 = kos[i]; if (kos[i] > y1) y1 = kos[i]; }
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (let i = 0; i < kos.length; i += 3) { const u = kos[i] * c + kos[i + 2] * s, v = kos[i + 2] * c - kos[i] * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; }
+      const A = (u1 - u0) * (v1 - v0); if (!B || A < B.A - 1e-6) B = { A, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
+    const x = pos ? pos[0] : B.u * B.c - B.v * B.s, z = pos ? pos[1] : B.u * B.s + B.v * B.c, dol = B.lu >= B.lv, yaw = dol ? B.a : B.a + Math.PI / 2, l = dol ? B.lu : B.lv, w = dol ? B.lv : B.lu;
+    if (typeof kind === 'string' && P11K[kind]) kind = P11K[kind];
+    if (typeof kind === 'function') kind = kind(l, w, y1 - y0, args);
+    if (!kind) return;
+    if (kind === 'trdno') { const r = Math.max(0.25, w * 0.55), n = Math.max(1, Math.ceil((l - 2 * r) / (1.4 * r)) + 1), cx = Math.cos(yaw), sx = Math.sin(yaw);
+      for (let k = 0; k < n; k++) { const t = n > 1 ? (k / (n - 1) - 0.5) * (l - 2 * r) : 0; P11L.push({ kind: 'trdno', x: x + cx * t, z: z + sx * t, r }); }
+      return; }
+    P11L.push({ kind, x, y: y0, z, yaw, i: -1, prosto: true, kos });
+  }
+  function p11() {
+    const S = []; for (const a of arguments) { if (a && a.map instanceof Map) S.push(a); else if (a && Array.isArray(a.P)) S.push({ map: new Map([[0, a]]) }); else if (typeof a === 'function') P11T = a; }   // (a chunk store, or one buffer alone: a world's boards)
+    const len = new Map();
+    const W = (kind, fn, pos) => function () {
+      if (P11D) return fn.apply(this, arguments);
+      for (const s of S) for (const g of s.map.values()) { if (g.izlij) g.izlij(); len.set(g, g.P.length); }   // (izlij: a world that holds triangles back for a while, Koror's shore, lets them out first, so each lands with its own thing)
+      P11D++; let r; try { r = fn.apply(this, arguments); } finally { P11D--; }
+      for (const s of S) for (const g of s.map.values()) if (g.izlij) g.izlij();
+      const kos = []; for (const s of S) for (const g of s.map.values()) { const P = g.P; for (let i = len.has(g) ? len.get(g) : g.p11n0 || 0; i < P.length; i++) kos.push(P[i]); }   // (p11n0: a buffer first met inside the call, its length then: Pikes' tiles)
+      if (kos.length) p11Put(kind, kos, arguments, pos);
+      return r;
+    };
+    W.trak = W('trak', (f) => f());   // (inside a loop: P11.trak(() => { the stake and its span of tape }))
+    W.kos = (kind, f, x, z) => W(kind, () => f(), x === undefined ? null : [x, z])();
+    return W;
+  }
+  // P11, what a world on a road with no fence (def.unfenced) drew beside it with no helper of the above: read from its finished meshes at
+  // the end of the build, before the shared roadside, the boards and the animals are added. Each drawn primitive (a box, a cylinder, a
+  // quad: the triangles joined at their corners) within the cars' reach is measured; a thin upright one standing on the ground is a
+  // seed, and what is joined to it (other thin parts touching it: a second post, a panel; thicker parts on its axis: a crown, a foot)
+  // is its thing. By shape and size: a short thin post alone (a delineator, a stake, a snow pole) -> 'kol_kul'; one to three thin posts
+  // carrying a flat panel (a sign, a board: the table's sizes, as Pikes) -> 'tabla_*'; a trunk with a crown -> TRKI_PREDMETI.drevesce
+  // (a small tree falls, a thick trunk is solid); a post or mast of 2.5 m and more, 10 cm and thicker -> solid. Anything else stays
+  // scenery: rows of posts (a fence, its rail drawn in one piece), things joined to something bigger, people (legs under half a body).
+  // Instanced trees likewise by their height and the trunk's section. What a world gave the race itself (props) is left alone.
+  function p11Svet(o) {
+    if (typeof TRKI_PREDMETI === 'undefined' || !o.root || !T.query || !T.def || T.def.test || T.def.pending || !T.bl || !T.br) return;   // (zamrznjenih prog ne spreminjamo)
+    let R0 = 0; if (T.unf) R0 = T.w + (T.unf[0] >= 10 ? Math.max(T.unf[0], 20) + 2.5 : T.unf[0] + 1.5);   // (P22: where the ground beside the road is known, a car's middle goes up to 20 m from the asphalt's edge)
+    else { for (let i = 0; i < T.N; i++) { if (T.bl[i] > R0) R0 = T.bl[i]; if (T.br[i] > R0) R0 = T.br[i]; } R0 = Math.min(R0, T.w + 30); }   // (ograjena proga: pas med asfaltom in ograjo)
+    const FEN = !T.unf, PIT = FEN && T.def.pit ? (T.def.pit[0] < 0 ? 0 : 1) : -1;
+    const CELL = 4, q = {}, props = o.props || (o.props = []);
+    // (the cells of the ground within that reach of the road)
+    let X0 = Infinity, X1 = -Infinity, Z0 = Infinity, Z1 = -Infinity; for (let i = 0; i < T.N; i++) { const x = T.px[i], z = T.pz[i]; if (x < X0) X0 = x; if (x > X1) X1 = x; if (z < Z0) Z0 = z; if (z > Z1) Z1 = z; }
+    const gn = Math.ceil(R0 / CELL) + 1; X0 -= (gn + 1) * CELL; Z0 -= (gn + 1) * CELL; const GX = Math.ceil((X1 - X0) / CELL) + gn + 2, GZ = Math.ceil((Z1 - Z0) / CELL) + gn + 2; if (!(GX * GZ < 4e7)) return;
+    const celice = new Uint8Array(GX * GZ); for (let i = 0; i < T.N; i += 2) { const a0 = Math.floor((T.px[i] - X0) / CELL), b0 = Math.floor((T.pz[i] - Z0) / CELL); for (let b = -gn; b <= gn; b++) celice.fill(1, (b0 + b) * GX + a0 - gn, (b0 + b) * GX + a0 + gn + 1); }
+    const ob_cesti = (x, z) => { const a = Math.floor((x - X0) / CELL), b = Math.floor((z - Z0) / CELL); return a >= 0 && b >= 0 && a < GX && b < GZ && celice[b * GX + a] === 1; };
+    const doseg = (x, z) => { T.query(x, z, -1, q); if (!(q.i >= 0) || q.k >= 0) return null; const s = q.s - T.startS, L = T.open ? T.finishS - T.startS : T.len; if (T.open && (s < -40 || s > L + 40)) return null;
+      const sd = q.d > 0 ? 1 : 0, bar = sd ? q.br : q.bl, rock = T.rock ? T.rock[sd][q.i] : 0; let lim = R0; if (rock > 0) lim = Math.min(lim, rock); if (T.fallAt && T.fallAt[sd][q.i]) lim = Math.min(lim, bar);
+      if (FEN) { lim = Math.min(lim, bar - 0.3); if (sd === PIT && (T.pitAt(q.s) || T.pitLead(q.s) >= 0)) return null; }   // (za ograjo avto ne pride; bokse pustimo pri miru)
+      return Math.abs(q.d) < lim ? { d: Math.abs(q.d), i: q.i } : null; };
+    const D = typeof OVIRE_DATA !== 'undefined' && OVIRE_DATA.proge, ovire = !!(D && Object.prototype.hasOwnProperty.call(D, T.def.id));   // (there the tall solid things are already listed: js/data/ovire.js)
+    const sence = new Set(); for (const e of SHLO) sence.add(e[0]);
+    const imajo = new Set(), PR = []; for (const p of props) { if (!p) continue; if (p.kos) for (let i = 0; i + 2 < p.kos.length; i += 3) imajo.add(Math.fround(p.kos[i]) + ',' + Math.fround(p.kos[i + 1]) + ',' + Math.fround(p.kos[i + 2])); if (Number.isFinite(p.x) && Number.isFinite(p.z)) PR.push(p); }
+    const blizu = (x, z, r) => { for (const p of PR) { const dx = p.x - x, dz = p.z - z; if (dx * dx + dz * dz < r * r) return true; } return false; };
+    const nove = [], trd = (x, z, r, h, drevo) => { const G = doseg(x, z); if (!G || G.d - r < T.w + 0.5 || (ovire && h >= 2.5) || blizu(x, z, 1.2)) return; for (const n of nove) if (n.kind === 'trdno' && Math.hypot(n.x - x, n.z - z) < 0.6) { if (r > n.r) n.r = r; return; } nove.push(drevo ? { kind: 'trdno', x, z, r, drevo: 1 } : { kind: 'trdno', x, z, r }); };
+    // 1. the primitives of the merged meshes near the road
+    const K = [], V = [], drevesa = [];
+    o.root.updateMatrixWorld(true);
+    o.root.traverse(m => {
+      if (!m.isMesh || m.isSkinnedMesh || m.visible === false || sence.has(m) || /^rob$|-breg$|brakeBoards|life|crowd/.test(m.name || '')) return;
+      const g = m.geometry, A = g && g.attributes && g.attributes.position; if (!A || !A.array || A.isInterleavedBufferAttribute) return;
+      const me = m.matrixWorld.elements; if (m.isInstancedMesh) { if (g.attributes.position.count <= 4000) drevesa.push(m); return; }
+      if (!g.attributes.normal || me[12] || me[13] || me[14] || me[0] !== 1 || me[5] !== 1 || me[10] !== 1) return;
+      const P = A.array, ix = g.index ? g.index.array : null, nI = ix ? ix.length : A.count, nv = A.count, can = new Int32Array(nv).fill(-1); let any = 0;
+      for (let v = 0; v < nv; v++) if (ob_cesti(P[3 * v], P[3 * v + 2])) { can[v] = -2; any++; }
+      if (any < 4) return;
+      // (vertices at one place are one: by the bits of their three numbers, in an open table)
+      const bits = new Int32Array(P.buffer, P.byteOffset, nv * 3); let cap = 1024; while (cap < any * 2) cap <<= 1; const tab = new Int32Array(cap).fill(-1), uf = new Int32Array(nv);
+      for (let v = 0; v < nv; v++) { uf[v] = v; if (can[v] !== -2) continue; const bx = bits[3 * v], by = bits[3 * v + 1], bz = bits[3 * v + 2]; let h = (Math.imul(bx, 73856093) ^ Math.imul(by, 19349663) ^ Math.imul(bz, 83492791)) & (cap - 1);
+        for (;;) { const w = tab[h]; if (w < 0) { tab[h] = v; can[v] = v; break; } if (bits[3 * w] === bx && bits[3 * w + 1] === by && bits[3 * w + 2] === bz) { can[v] = w; break; } h = (h + 1) & (cap - 1); } }
+      const find = (a) => { while (uf[a] !== a) { uf[a] = uf[uf[a]]; a = uf[a]; } return a; };
+      for (let t = 0; t + 2 < nI; t += 3) { const a = can[ix ? ix[t] : t], b = can[ix ? ix[t + 1] : t + 1], c = can[ix ? ix[t + 2] : t + 2]; if (a < 0 || b < 0 || c < 0) continue; const ra = find(a), rb = find(b); if (ra !== rb) uf[rb] = ra; const rc = find(c); if (rc !== ra) uf[rc] = ra; }
+      // (each primitive: its box, its count, then its vertices in one run of ord)
+      const ci = tab.length >= nv ? tab.fill(-1) : new Int32Array(nv).fill(-1); let nc = 0; for (let v = 0; v < nv; v++) if (can[v] === v && uf[v] === v) ci[v] = nc++;
+      const bb = new Float32Array(nc * 6), cnt = new Int32Array(nc + 1), un = new Int32Array(nc), vc = new Int32Array(nv); for (let c = 0; c < nc; c++) { bb[6 * c] = bb[6 * c + 2] = bb[6 * c + 4] = Infinity; bb[6 * c + 1] = bb[6 * c + 3] = bb[6 * c + 5] = -Infinity; }
+      for (let v = 0; v < nv; v++) { if (can[v] < 0) continue; const c = ci[find(can[v])], x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2], k = 6 * c; can[v] === v && un[c]++; cnt[c + 1]++; vc[v] = c;
+        if (x < bb[k]) bb[k] = x; if (x > bb[k + 1]) bb[k + 1] = x; if (y < bb[k + 2]) bb[k + 2] = y; if (y > bb[k + 3]) bb[k + 3] = y; if (z < bb[k + 4]) bb[k + 4] = z; if (z > bb[k + 5]) bb[k + 5] = z; }
+      for (let c = 0; c < nc; c++) cnt[c + 1] += cnt[c];
+      const ord = new Int32Array(cnt[nc]), at = cnt.slice(0, nc); for (let v = 0; v < nv; v++) if (can[v] >= 0) ord[at[vc[v]]++] = v;
+      const mt = Array.isArray(m.material) ? m.material[0] : m.material, CA = g.attributes.color && g.attributes.color.itemSize >= 3 ? g.attributes.color : null;
+      let poln = !!mt && !mt.transparent && mt.visible !== false && !(mt.opacity < 1); for (let p = m.parent; p && poln; p = p.parent) if (p.visible === false) poln = false;   // (drawn, and not drawn through)
+      for (let c = 0; c < nc; c++) { const k = 6 * c, n = cnt[c + 1] - cnt[c], dx = bb[k + 1] - bb[k], dz = bb[k + 5] - bb[k + 4]; if (un[c] < 3 || n > 3000 || dx > 40 || dz > 40) continue;
+        const C = { P, ord, a: cnt[c], n, u: un[c], x0: bb[k], x1: bb[k + 1], y0: bb[k + 2], y1: bb[k + 3], z0: bb[k + 4], z1: bb[k + 5], h: bb[k + 3] - bb[k + 2], ex: Math.max(dx, dz), cx: (bb[k] + bb[k + 1]) / 2, cz: (bb[k + 4] + bb[k + 5]) / 2, w: -1, rab: 0 };
+        C.ime = m.name || (m.parent && m.parent.name) || ''; C.poln = poln;
+        if (dx <= 8 && dz <= 8) K.push(C); if (poln && C.u >= 6 && C.h >= 1 && C.ex >= 0.6) { if (!/skin|carpet|terr|ground|land|verge|kerb|road|worn/i.test(C.ime)) { C.col = CA; V.push(C); } } }   // (P11: deli tal z imenom niso predmeti)
+    });
+    // the smallest rectangle around a list of primitives, seen from above: l the longer side, w the shorter, a the longer side's heading
+    const okvir = (L, ya, yb) => { let B = null; for (let k = 0; k < 24; k++) { const a = k * Math.PI / 48, c = Math.cos(a), s = Math.sin(a); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+        for (const C of L) { const P = C.P, O = C.ord; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j]; if (ya !== undefined) { const y = C.rel ? C.rel[j - C.a] : P[3 * i + 1]; if (y < ya || y > yb) continue; } const x = P[3 * i], z = P[3 * i + 2], u = x * c + z * s, v = z * c - x * s; if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v; } }
+        if (u0 > u1) return null;   // (nothing in that range of heights)
+        const S = (u1 - u0) * (v1 - v0); if (!B || S < B.S - 1e-9) B = { S, a, c, s, u: (u0 + u1) / 2, v: (v0 + v1) / 2, lu: u1 - u0, lv: v1 - v0 }; }
+      const dol = B.lu >= B.lv; return { x: B.u * B.c - B.v * B.s, z: B.u * B.s + B.v * B.c, a: dol ? B.a : B.a + Math.PI / 2, l: dol ? B.lu : B.lv, w: dol ? B.lv : B.lu }; };
+    const deb = (C) => C.w >= 0 ? C.w : (C.w = okvir([C]).w);   // (a primitive's thickness)
+    // (a flat board that leans back, such as a corner board on two tall posts at the back and two short ones in front: seen from above it is as deep as it leans, so its thickness is measured across its own plane. Only a piece of at most 8 corners
+    // that stands steeper than 45 degrees; a sloping roof or a tarp stays what it was)
+    const deb3 = (C) => { const w = deb(C); if (w <= 0.1 || C.u > 8 || C.h < w) return w; if (C.w3 === undefined) { const P = C.P, O = C.ord, a = C.a, e = C.a + C.n, i0 = O[a], x0 = P[3 * i0], y0 = P[3 * i0 + 1], z0 = P[3 * i0 + 2];
+      let i1 = i0, m = 0; for (let j = a; j < e; j++) { const i = O[j], d = (P[3 * i] - x0) ** 2 + (P[3 * i + 1] - y0) ** 2 + (P[3 * i + 2] - z0) ** 2; if (d > m) { m = d; i1 = i; } }
+      const ax = P[3 * i1] - x0, ay = P[3 * i1 + 1] - y0, az = P[3 * i1 + 2] - z0; let nx = 0, ny = 0, nz = 0; m = 0;
+      for (let j = a; j < e; j++) { const i = O[j], bx = P[3 * i] - x0, by = P[3 * i + 1] - y0, bz = P[3 * i + 2] - z0, cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx, d = cx * cx + cy * cy + cz * cz; if (d > m) { m = d; nx = cx; ny = cy; nz = cz; } }
+      if (m < 1e-8) C.w3 = w; else { m = Math.sqrt(m); let lo = 0, hi = 0; for (let j = a; j < e; j++) { const i = O[j], d = ((P[3 * i] - x0) * nx + (P[3 * i + 1] - y0) * ny + (P[3 * i + 2] - z0) * nz) / m; if (d < lo) lo = d; if (d > hi) hi = d; } C.w3 = hi - lo; } }
+      return Math.min(w, C.w3); };
+    const GC = 2, grid = new Map(), gk = (a, b) => (a + 8192) * 16384 + b + 8192;
+    for (const C of K) for (let a = Math.floor(C.x0 / GC); a <= Math.floor(C.x1 / GC); a++) for (let b = Math.floor(C.z0 / GC); b <= Math.floor(C.z1 / GC); b++) { const k = gk(a, b); let L = grid.get(k); if (!L) grid.set(k, L = []); L.push(C); }
+    const ob = (C, F) => { const e = 0.025, S = new Set(); for (let a = Math.floor((C.x0 - e) / GC); a <= Math.floor((C.x1 + e) / GC); a++) for (let b = Math.floor((C.z0 - e) / GC); b <= Math.floor((C.z1 + e) / GC); b++) { const L = grid.get(gk(a, b)); if (L) for (const c of L) {
+      if (c === C || S.has(c) || c.x0 > C.x1 + e || c.x1 < C.x0 - e || c.z0 > C.z1 + e || c.z1 < C.z0 - e || c.y0 > C.y1 + e || c.y1 < C.y0 - e) continue; S.add(c); F(c); } } };
+    // 2. seeds and their things
+    // (a thing stands where a car can come if its foot is at the road's level there, or on the ground itself: a tree on a bank above the road is hit by a car that has left the road, a sign on top of a wall is not)
+    const gH0 = typeof o.groundH === 'function' ? o.groundH : null, naTleh = (y0, x, z, i) => { const Y = T.hy[i]; if (y0 <= Y + 0.8 && y0 >= Y - 3) return true; const g = gH0 ? gH0(x, z) : NaN; return Number.isFinite(g) && y0 <= g + 0.8 && y0 >= g - 1.5; };
+    const kand = [];
+    for (const s of K) {
+      if (s.rab || s.u < 8 || !((s.ex <= 0.3 && s.h >= 0.45) || (s.ex <= 0.95 && s.h >= 2.5)) || deb(s) < 0.025) continue;
+      const G = doseg(s.cx, s.cz); if (!G || !naTleh(s.y0, s.cx, s.cz, G.i)) continue;
+      const base = s.y0, M = [s], in_ = new Set(M), osi = [s]; let slabo = 0;
+      const tanek = (c) => deb3(c) <= 0.15, naOsi = (c) => osi.some(p => Math.hypot(p.cx - c.cx, p.cz - c.cz) < 0.6);
+      for (let k = 0; k < M.length && !slabo; k++) { const m = M[k], mt = tanek(m); ob(m, (c) => {
+        if (slabo || in_.has(c)) return;
+        if (c.y1 <= base + 0.35 && c.h <= 0.35) return;   // (a slab, a kerb, a mark on the ground)
+        if (c.u <= 6 && c.y0 <= base + 0.25 && deb(c) < 0.025) return;   // (a tuft of grass: a card on the ground)
+        const t = tanek(c);
+        if ((t && mt) || naOsi(c)) { in_.add(c); M.push(c); if (t && c.ex <= 0.3 && c.y0 <= base + 0.25 && c.h >= 0.45) osi.push(c); if (M.length > 40) slabo = 1; }
+        else if (mt && c.y1 > base + 0.5) slabo = 1;   // (joined to something bigger: a hut's wall, a roof over it, a bench against it)
+      }); }
+      if (slabo && s.ex <= 0.3) {   // (a post that carries things overhead and touches nothing lower: a roof on posts, a tarp, a pennant line. The post is judged on its own, what it carries stays)
+        let ok = 1; ob(s, (c) => { if (!ok || c === s || (c.y1 <= base + 0.35 && c.h <= 0.35) || (c.u <= 6 && c.y0 <= base + 0.25 && deb(c) < 0.025)) return; if (c.y0 < base + (tanek(c) ? 0.8 : 1.6)) ok = 0; });
+        if (ok) { M.length = 0; M.push(s); slabo = 0; } }
+      if (slabo || M.some(c => c.rab)) { s.rab = 1; continue; }
+      let top = -Infinity, lo = base; for (const c of M) { if (c.y1 > top) top = c.y1; if (c.y0 < lo) lo = c.y0; }
+      const R = okvir(M), h = top - lo, noge = M.filter(c => c.y0 <= lo + 0.25 && c.h >= 0.3); if (R.l > 9 || !noge.length) { s.rab = 1; continue; }
+      let je = 0; if (imajo.size) for (const c of M) { const P = c.P, O = c.ord; for (let j = c.a, e = c.a + c.n; j < e; j++) { const i = O[j]; if (imajo.has(P[3 * i] + ',' + P[3 * i + 1] + ',' + P[3 * i + 2])) { je = 1; break; } } if (je) break; }
+      for (const c of M) c.rab = 1;
+      if (je || blizu(R.x, R.z, 1.2) || noge.some(c => blizu(c.cx, c.cz, 0.8))) continue;
+      const plosca = M.some(c => noge.indexOf(c) < 0 && deb3(c) <= 0.1 && c.y0 >= lo + 0.25 * h && Math.max(c.ex, c.h) >= 0.25), krosnja = M.some(c => deb3(c) > 0.15 && c.ex >= 0.6 && c.y1 > lo + 0.6 * h), nagnjena = M.some(c => deb(c) > 0.1 && deb3(c) <= 0.1);
+      const pt = Math.max.apply(null, noge.map(c => c.ex)), tanke = noge.every(c => c.ex <= 0.22 && c.h >= 0.55 * h);
+      let kind = null;
+      const drog = noge.length === 1 && pt <= 0.105 && h > 1.6 && R.l <= 2.5 ? TRKI_PREDMETI.drevesce(h, 0.1) : null;   // (a thin mast: a flagpole, a pole of a pennant line, a post under a tarp. Up to 10 cm it snaps like a small tree, what it carries overhead stays)
+      if (R.l <= 0.2 && noge.length === 1 && M.length <= 3) kind = h <= 1.6 ? 'kol_kul' : drog || 'stebri';   // (a lone pole: low it flies off, tall and over 10 cm thick it stands fast)
+      else if (plosca && (nagnjena ? noge.length <= 4 && noge.every(c => c.ex <= 0.22) && noge.some(c => c.h >= 0.55 * h) : tanke && noge.length <= 3) && R.w <= (nagnjena ? 1.3 : 0.6) && h >= 0.9 && h <= 3.4) kind = pt > 0.16 || R.l >= 7.5 ? 'stebri' : R.l < 1.5 ? (noge.length > 1 ? 'tabla_1d' : 'tabla_1') : R.l < 3.6 ? 'tabla_2' : R.l < 5.2 ? 'tabla_4' : 'tabla_7';
+      else if (krosnja && noge.length === 1 && noge[0].ex <= 0.95 && h >= 1.5) kind = TRKI_PREDMETI.drevesce(h, noge[0].ex) || 'stebri';
+      else if (noge.length <= 2 && h >= 2.5) kind = drog || 'stebri';
+      if (!kind) continue;
+      if (kind === 'stebri') { for (const c of noge) if (c.ex >= 0.1 && (c.h >= 2.5 || plosca || krosnja || (noge.length === 1 && h > 1.6))) trd(c.cx, c.cz, Math.max(0.06, Math.min(0.45, c.ex / 2)), Math.max(h, c.h)); continue; }
+      const Gc = doseg(R.x, R.z); if (!Gc || Gc.d < T.w + 0.1) continue;
+      const kos = []; for (const c of M) { const P = c.P, O = c.ord; for (let j = c.a, e = c.a + c.n; j < e; j++) { const i = O[j]; kos.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]); } }
+      kand.push({ kind, x: R.x, y: lo, z: R.z, yaw: /^tabla/.test(kind) ? R.a - Math.PI / 2 : 0, i: -1, prosto: true, kos, h });
+    }
+    // 2b. a trunk that is no seed because it is wider than 0.95 m from above: it leans (all of it lies along one straight line from its foot to its top), or its boughs
+    // are drawn in one piece with it (one foot, at least 16 cm thick, the piece widens only higher up). Over 10 cm at the foot it stands fast, like any big tree
+    const gH2 = typeof o.groundH === 'function' ? o.groundH : null, debla = [];
+    for (const s of K) {
+      if (s.rab || !s.poln || s.u < 8 || s.h < 2.5 || s.ex <= 0.95 || /skin|carpet|terr|ground|land|verge|kerb|road|worn/i.test(s.ime)) continue;
+      const P = s.P, O = s.ord, ya = s.y0 + 0.7, yb = s.y1 - 1.2; let a0 = Infinity, a1 = -Infinity, a2 = Infinity, a3 = -Infinity, na = 0, b0 = Infinity, b1 = -Infinity, b2 = Infinity, b3 = -Infinity;
+      for (let j = s.a, e = s.a + s.n; j < e; j++) { const i = O[j], x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
+        if (y <= ya) { na++; if (x < a0) a0 = x; if (x > a1) a1 = x; if (z < a2) a2 = z; if (z > a3) a3 = z; } else if (y >= yb) { if (x < b0) b0 = x; if (x > b1) b1 = x; if (z < b2) b2 = z; if (z > b3) b3 = z; } }
+      const da = Math.max(a1 - a0, a3 - a2), db = Math.max(b1 - b0, b3 - b2); if (na < 3 || !(da >= 0.1 && da <= 0.95)) continue;
+      const fx = (a0 + a1) / 2, fz = (a2 + a3) / 2; let ravno = db <= 0.95 && s.ex <= 0.95 + 0.45 * s.h;
+      if (ravno) { const tx = (b0 + b1) / 2, tz = (b2 + b3) / 2; for (let j = s.a, e = s.a + s.n; j < e && ravno; j++) { const i = O[j], f = (P[3 * i + 1] - s.y0) / s.h; if (Math.hypot(P[3 * i] - fx - (tx - fx) * f, P[3 * i + 2] - fz - (tz - fz) * f) > 0.5) ravno = false; } }
+      if (!ravno && (da < 0.16 || s.h < 3)) continue;
+      const G = doseg(fx, fz); if (!G) continue; let Y = gH2 ? gH2(fx, fz) : T.hy[G.i]; if (!Number.isFinite(Y)) Y = T.hy[G.i]; if (s.y0 > Y + 0.8 || s.y0 < Y - 3) continue;
+      s.rab = 1; const n0 = nove.length; trd(fx, fz, Math.max(0.06, Math.min(0.45, da / 2)), s.h, 1); if (nove.length > n0) debla.push({ x: fx, z: fz, d: da, h: s.h, ravno, ime: s.ime });
+    }
+    o.p11Debla = debla;
+    // (posts in a row, three and more within 4.5 m of one another: a fence or a railing whose rail was drawn in one long piece. They stay)
+    for (const a of kand) { if (a.kind !== 'kol_kul') continue; let n = 0; for (const b of kand) if (b !== a && b.kind === 'kol_kul' && Math.abs(b.h - a.h) < 0.15 && Math.hypot(b.x - a.x, b.z - a.z) < 4.5) n++; if (n >= 2) a.vrsta = 1; }
+    for (const a of kand) if (!a.vrsta) { delete a.h; nove.push(a); }
+    // 3. instanced trees: height over all the meshes drawn at one place (a trunk and a crown), the trunk from the section 0.6 m up
+    const tm = new THREE.Matrix4(), tw = new THREE.Matrix4(), na = new Map();
+    for (const im of drevesa) { const g = im.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      const B = g.boundingBox, gw = Math.max(B.max.x - B.min.x, B.max.z - B.min.z), P = g.attributes.position.array, ix = g.index ? g.index.array : null, nI = ix ? ix.length : P.length / 3, rez = new Map();
+      for (let k = 0; k < im.count; k++) { im.getMatrixAt(k, tm); tw.multiplyMatrices(im.matrixWorld, tm); const e = tw.elements; if (!ob_cesti(e[12], e[14])) continue; const sy = Math.hypot(e[4], e[5], e[6]), sx = Math.hypot(e[0], e[1], e[2]); if (!(sy > 0) || Math.abs(e[5]) < 0.9 * sy) continue;
+        const key = Math.round(e[12] * 500) + ',' + Math.round(e[13] * 500) + ',' + Math.round(e[14] * 500); let t = na.get(key); if (!t) na.set(key, t = { x: e[12], y: e[13], z: e[14], y0: Infinity, y1: -Infinity, w: 0, S: 0, c: 0, deb: 0 });
+        t.y0 = Math.min(t.y0, e[13] + sy * B.min.y); t.y1 = Math.max(t.y1, e[13] + sy * B.max.y); t.w = Math.max(t.w, sx * gw);
+        const yy = 0.6 / sy; if (yy < B.min.y || yy > B.max.y) continue;
+        const yk = Math.round(yy * 40), yq = yk / 40 + 0.0037; let sec = rez.get(yk);   // (the section of this geometry at that height, rounded to 25 mm and a hair off any ring of vertices: the radii alone, as drawn in the geometry. Each tree then judges them by its own size: the same tree gives the same trunk whatever stood before it in the row)
+        if (!sec) { sec = []; rez.set(yk, sec); for (let i = 0; i + 2 < nI; i += 3) for (let a = 0; a < 3; a++) { const p = (ix ? ix[i + a] : i + a) * 3, r = (ix ? ix[i + (a + 1) % 3] : i + (a + 1) % 3) * 3, ya = P[p + 1] - yq, yb = P[r + 1] - yq; if (ya * yb < 0) { const f = ya / (ya - yb); sec.push(Math.hypot(P[p] + (P[r] - P[p]) * f, P[p + 2] + (P[r + 2] - P[p + 2]) * f)); } } }
+        let S = 0, c = 0, d = 0; for (const rr of sec) { if (rr * sx < 0.3) { S += rr; c++; } else if (rr * sx < 0.7) d++; }
+        t.S += S * sx; t.c += c; t.deb += d; } }
+    for (const t of na.values()) { const h = t.y1 - t.y0; if (h < 2 || t.w > 1.6 * h) continue; const G = doseg(t.x, t.z); if (!G || !naTleh(t.y0, t.x, t.z, G.i)) continue;
+      const r = t.c >= 3 ? t.S / t.c : t.deb >= 3 ? 0.45 : 0; if (!r && h >= 3.5) continue;   // (no trunk found, and tall: a big bush, a palm's skirt. It stays scenery)
+      const kind = TRKI_PREDMETI.drevesce(h, 2 * r) || (h < 3 ? 'drevesce_2' : null);   // (under 3 m the section 0.6 m up is a bush's foliage, not a trunk: it gives way like a small tree)
+      if (!kind) { trd(t.x, t.z, Math.max(0.12, Math.min(0.45, r)), h, 1); continue; }
+      if (G.d < T.w + 0.1 || blizu(t.x, t.z, 1.2)) continue; const kos = []; kos.inst = [t.x, t.y, t.z]; nove.push({ kind, x: t.x, y: t.y0, z: t.z, yaw: 0, i: -1, prosto: true, kos }); }
+    // 4. the big things that stand fast: a house, a wall, a rock. What stands on the ground on its whole footprint and is as high as a car's body
+    // (1 m over the ground), by its outline at that height: round posts along its sides, a car cannot pass between two. Not: what is thinner than a
+    // wall (a fence, a board), a person, greenery (a hedge, a bush), what reaches over the road (a bridge, a portal: the barriers' own), what already has a thing of
+    // its own inside (a parked car, a marked house), what is drawn through (glass, water, haze)
+    const gH = typeof o.groundH === 'function' ? o.groundH : null, q4 = {}, velike = [];
+    for (const C of V) {
+      if (C.rab) continue;
+      if (!doseg(C.cx, C.cz) && !doseg(C.x0, C.z0) && !doseg(C.x1, C.z0) && !doseg(C.x0, C.z1) && !doseg(C.x1, C.z1)) continue;
+      T.query(C.cx, C.cz, -1, q4); if (!(q4.i >= 0)) continue; let Y = gH ? gH(C.cx, C.cz) : T.hy[q4.i]; if (!Number.isFinite(Y)) Y = T.hy[q4.i];
+      if (C.y0 > Y + 0.6 + 0.35 * C.ex || C.y1 < Y + 1 - 0.35 * C.ex) continue;
+      const P = C.P, O = C.ord;
+      // (each vertex over the ground under itself: a patch of ground laid on a slope is not high, a house on a slope is)
+      const rel = C.rel = new Float32Array(C.n); let vis = 0, niz = 0, top = -Infinity;
+      for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j]; let g = gH ? gH(P[3 * i], P[3 * i + 2]) : Y; if (!Number.isFinite(g)) g = Y; const r = rel[j - C.a] = P[3 * i + 1] - g; if (r >= 0.9) vis++; if (r <= 0.6) niz++; if (r > top) top = r; }
+      if (top < 1 || vis < 3 || niz < 3) continue;
+      if (C.col) { let r = 0, g = 0, b = 0; const A = C.col.array, st = C.col.itemSize; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j] * st; r += A[i]; g += A[i + 1]; b += A[i + 2]; } if (g > 1.12 * r && g > 1.12 * b) continue; }
+      if (imajo.size) { let je = 0; for (let j = C.a, e = C.a + C.n; j < e; j++) { const i = O[j]; if (imajo.has(P[3 * i] + ',' + P[3 * i + 1] + ',' + P[3 * i + 2])) { je = 1; break; } } if (je) continue; }
+      const Rh = okvir([C], 0.9, Infinity), Rl = okvir([C], -Infinity, 0.6); if (!Rh || !Rl) continue;
+      if (Rl.l < 0.7 * Rh.l || Rl.w < 0.7 * Rh.w) continue;   // (on legs, on a trunk, overhanging)
+      if (!(Rh.w >= 0.6 || (Rh.w >= 0.25 && Rh.l >= 2.5))) continue;
+      if (Rh.l > 20 || (Rh.l > 6 && top < 2)) continue;   // (dolgi nasipi, žive meje in robovi tal niso hiše; zidove in ograje drži rob proge)
+      const ca = Math.cos(Rh.a), sa = Math.sin(Rh.a), hl = Rh.l / 2, hw = Rh.w / 2, pt = (u, v) => [Rh.x + u * ca - v * sa, Rh.z + u * sa + v * ca];
+      let cez = 0; for (let k = 0; k <= 8 && !cez; k++) for (let j = -1; j <= 1 && !cez; j++) { const p = pt(-hl + k * Rh.l / 8, j * hw); T.query(p[0], p[1], -1, q4); if (q4.i >= 0 && !(q4.k >= 0) && Math.abs(q4.d) < T.w + 0.5) cez = 1; }
+      if (cez) continue;
+      let notri = 0; for (const p of PR) { const dx = p.x - Rh.x, dz = p.z - Rh.z, u = dx * ca + dz * sa, v = dz * ca - dx * sa; if (Math.abs(u) <= hl && Math.abs(v) <= hw) { notri = 1; break; } }
+      if (notri) continue;
+      const krogi = [];
+      if (C.u > 8 && Rh.l <= 4.5 && Rh.l <= 1.5 * Rh.w) krogi.push([0, 0, 0.46 * Rh.w]);   // (a rock, a round thing)
+      else if (Rh.w < 1.3) { const r = Math.max(0.25, hw), n = Math.max(0, Math.ceil((Rh.l - 2 * r) / (1.3 * r))); for (let k = 0; k <= n; k++) krogi.push([n ? -hl + r + (Rh.l - 2 * r) * k / n : 0, 0, r]); }
+      else { const r = 0.5, a = hl - r, b = hw - r, na = Math.max(1, Math.ceil(2 * a / 1.1)), nb = Math.max(1, Math.ceil(2 * b / 1.1));
+        for (let k = 0; k <= na; k++) { krogi.push([-a + 2 * a * k / na, -b, r]); krogi.push([-a + 2 * a * k / na, b, r]); }
+        for (let k = 1; k < nb; k++) { krogi.push([-a, -b + 2 * b * k / nb, r]); krogi.push([a, -b + 2 * b * k / nb, r]); } }
+      const n0 = nove.length; for (const k of krogi) { const p = pt(k[0], k[1]); trd(p[0], p[1], k[2], top); }
+      if (nove.length > n0) velike.push({ x: Rh.x, z: Rh.z, l: Rh.l, w: Rh.w, h: top, u: C.u, n: nove.length - n0, ime: C.ime });
+    }
+    o.p11Velike = velike;
+    for (const it of nove) props.push(it);
+    o.p11Svet = nove.length;
+  }
   // Pikes Peak: its marker posts become knockable where they fit (spots: [[i, side]] where buildPikes wanted one; the orange snow poles up
   // high too), tyre walls at the hairpin exits. Only within w + 2 (farther out the verge falls away from the road), on level verge; the
   // start and summit areas keep their fixed posts. The props stand on the verge's own height. Drawn out to 150 m (a long open view).
@@ -4396,7 +4649,7 @@ const World = (function () {
     });
     o.yard = Y.length;
   }
-  function* finish(o, tex) { if (PARKED) { o.parked = PARKED; PARKED = null; } if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6));   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
+  function* finish(o, tex) { if (PARKED) { o.parked = PARKED; PARKED = null; } if (o.props && T.def.pit) o.props = o.props.filter(p => !pitRoadAt(p.x, p.z, 0.6)); p11Flush(o); try { p11Svet(o); } catch (e) { console.warn('p11Svet', e); }   // (no knockable prop on the pit road's junctions; a generator: build's pauses between its pieces)
      o.thinned = THIN.n; o.cull = CULLM; o.shadowLo = SHLO; roadside(o); aoWorld(o, tex); yield; if (!o.ownMarks) tyreMarks(o.root); roadWear(o, tex); if (o.fogDecals) o.cullFog = o.root.children.filter((m) => { if (!/^(ao|roadwear|tyremarks)$/.test(m.name)) return false; m.geometry.computeBoundingSphere(); return true; }); if (World.cesta) World.cesta.finish(o, tex, T); yield; grassWorld(o, tex); verge(o); if (World.rob) World.rob(o, T); if (World.table) World.table.finish(o, T); wornGrass(o); yield; yardWorld(o, tex); crowdStands(o); if (!o.crowdPts && !T.open) o.crowdPts = crowdPoints(o, tex); brakeBoards(o); yield; if (World.life) ownRnd(() => World.life(o)); yield; if (World.peopleSteps) { const it = World.peopleSteps(o); while (!ownRnd(() => it.next()).done) yield; } yield; if (T.bankAt && T.bankAt.draw) T.bankAt.draw(o, T, THREE); if (World.vrste) { const it = World.vrste.finish(o); while (!ownRnd(() => it.next()).done) yield; } if (T.def.id === 'monaco') { lapTiles(o.root); o.fogOut = fogMeshes(o.root); } return clouds(o.root, o, tex); }   // (World.life: the glades in the woods with the things and animals of the track's country, js/world-zivali.js; it and World.people (js/world-ljudje.js) name what they make with World's own generator (ownRnd): however many things they make, a seeded race runs as before)
   // where the crowds are, for their sound (Sfx: x, z, how many 0..1), on a circuit whose builder has not given them (the Styria circuit's
   // does): the spectators of every crowd of this build in 24 m cells, and the packed grandstands (the crowd picture) as full ones
@@ -5251,13 +5504,14 @@ const World = (function () {
      loads), the state that changes (getters, and setters where a world sets it: API.<name>), the per-build state copied into each file's own
      bindings at each build (SYNC, before the builders run); each such file adds what this file uses of it (API.<name>) ---- */
   const SYNC = [];
+  SYNC.push(p11Reset);   // (P11: the list of wrapped things starts empty at each build)
   const API = {
     isGen, extThen, drain,
     Chunks, GB, GRASS_GLSL, HC, ICO1, ICO_F, ICO_V, IChunks, NRC, NRN, NRT, NR_A64, RB, TAU, WSKY, addShore, atS, atSf, begMark, box, brookMat, clamp,
     campLot, carParkMat, clearance, cone, crAt, crH, crowdAt, parkedCar, parkedOwn, crowdCtx, crowdFinish, crowdLayer, crowdMat, crowdPut, crowdRun, crowdSub, crowdUV, cullAdd, cyl, gable, pcPaint,
     hex, ico, inPoly, lerp, mergeBands, nearest, nrAUV, nrAtlas, nrBankY, nrChamfer, nrConcTex, nrDecalTex, nrDem, nrDist, nrEdge,
     nrFar, nrFarCut, nrFir, nrGCol, nrGH, nrGrassTex, nrGround, nrLC, nrLCf, nrLump, nrNUV, nrNear, nrNumTex, nrPN, nrPrep, nrShade, nrSlope, nrTileGeo,
-    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
+    nrTileOn, nrTreeGeo, nringProps, ownRnd, parkOn, pikesProps, pitExcl, predmet, predmetiTla, trdno, kulisa, kos, p11, pitJunction, pitKerbs, pitLaneScenery, pitOpen, pitRoadAt, pixAvg, pkSky, polyDist, propFloorTable, puff, rng, roadsideProps, rock, rpHash,
     shoreBand, spaScreenTex, sstep, starCone, texAvg, tuftGeo, tuftWindMat, tvHeli, tyreStack, valueNoise2, vary, waterMat, waterline, wrapS
   };
   Object.defineProperties(API, {

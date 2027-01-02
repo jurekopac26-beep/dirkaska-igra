@@ -154,12 +154,12 @@
  "world": {
   "pembrey": {
    "meshes": 258,
-   "verts": 884102,
+   "verts": 884298,
    "instances": 4740,
-   "props": 67,
+   "props": 179,
    "crowd": 63,
-   "world": "8f7ff183",
-   "propsHash": "343b19f7",
+   "world": "a025f39f",
+   "propsHash": "c115f3a7",
    "floor": "cb4f29c2/4676",
    "groups": {
     "-:MeshLambertMaterial": "482a525b",
@@ -187,8 +187,8 @@
     "podrast-tla:MeshLambertMaterial": "55721717",
     "zaslon-okvir:MeshLambertMaterial": "ea0b517e",
     "zaslon-slika:MeshBasicMaterial": "d0c16475",
-    "parkirani-blizu:MeshPhongMaterial": "1fbc4c78",
-    "parkirani-dalec:MeshPhongMaterial": "92ebd8b0"
+    "parkirani-blizu:MeshPhongMaterial": "49bad03",
+    "parkirani-dalec:MeshPhongMaterial": "d5cb1d24"
    }
   }
  }

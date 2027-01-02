@@ -173,7 +173,7 @@ function startTrackIn(page, id, mode) {
     card.click(); await wait(150);
     if (mode) { const b = document.querySelector(`[data-track="${id}"] [data-set="mode"] [data-v="${mode}"]`); if (!b) throw new Error('no way ' + mode + ' on ' + id); b.click(); await wait(150); }
     g.onAction('start');
-    for (let k = 0; k < 1200 && !(g.race && g.race.track.def.id === id); k++) await wait(100);
+    for (let k = 0; k < 3000 && !(g.race && g.race.track.def.id === id); k++) await wait(100);   // (5 min: on GitHub's machine a big track's world, built anew after another's, can take over 2)
     if (!(g.race && g.race.track.def.id === id)) {
       const ld = document.getElementById('loading'), msg = document.getElementById('ld-msg'); let set = null; try { set = JSON.parse(localStorage.getItem('tdgp-settings') || '{}').track; } catch (_) { }
       throw new Error('race did not start on ' + id + ' ' + JSON.stringify({ race: g.race && g.race.track.def.id, screen: g.screen, phase: g.phase, chosen: set, loading: !!ld && !ld.classList.contains('off'), msg: msg && msg.textContent, lost: !!(window.Render && Render.renderer && Render.renderer.getContext && Render.renderer.getContext().isContextLost()) }));

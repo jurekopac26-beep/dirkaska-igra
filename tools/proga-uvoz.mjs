@@ -232,11 +232,18 @@ function ringsOf(O, members) {
     if (cur[0] === cur[cur.length - 1] && cur.length > 3) rings.push(cur); }
   return rings;
 }
-// the areas whose tags pass test: closed ways and the outer rings of multipolygons, as node lists
+// the areas whose tags pass test: closed ways and the outer rings of multipolygons, as node lists; a multipolygon's holes (its inner rings) are the
+// luknje of the smallest outer ring round them (an island in a hole is an outer ring of its own)
 function areasOf(O, test) {
-  const out = [];
+  const out = [], ll = (nds) => nds.filter(q => O.nodes.has(q)).map(q => { const n = O.nodes.get(q); return [n.lon, n.lat]; });
   for (const w of O.ways) if (w.nds.length > 3 && w.nds[0] === w.nds[w.nds.length - 1] && test(w.tags)) out.push(w.nds);
-  for (const r of O.rels) if ((r.tags.type === 'multipolygon' || r.tags.type === 'boundary') && test(r.tags)) for (const ring of ringsOf(O, r.members.filter(m => m.type === 'way' && (m.role === 'outer' || m.role === '')).map(m => m.ref))) out.push(ring);
+  for (const r of O.rels) if ((r.tags.type === 'multipolygon' || r.tags.type === 'boundary') && test(r.tags)) {
+    const rings = (...roles) => ringsOf(O, r.members.filter(m => m.type === 'way' && roles.includes(m.role)).map(m => m.ref)), outer = rings('outer', '');
+    for (const h of rings('inner')) { let ring = null, A = 1e9;
+      // (a hole may touch the outer ring in a node: its other nodes say which ring it is in)
+      for (const q of outer) { const on = new Set(q), p = ll(q), hp = ll(h.filter(n => !on.has(n))), a = polyArea(p); if (a < A && hp.filter(v => inPoly(p, v[0], v[1])).length * 2 > hp.length) { ring = q; A = a; } }
+      if (ring) (ring.luknje = ring.luknje || []).push(h); }
+    out.push(...outer); }
   return out;
 }
 
@@ -360,6 +367,9 @@ function encDem(dem, x0, z0, nx, nz, cell, near, f) {
 /* ---------------- polygons ---------------- */
 function inPoly(poly, x, z) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
 function polyArea(p) { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] + p[i][0]) * (p[j][1] - p[i][1]); return Math.abs(a / 2); }
+// the same for an area with holes (p.luknje, rings in the same metres): in it and in none of its holes; its area without them
+const inArea = (p, x, z) => inPoly(p, x, z) && !(p.luknje || []).some(h => inPoly(h, x, z));
+const areaOf = (p) => Math.max(0, (p.luknje || []).reduce((a, h) => a - polyArea(h), polyArea(p)));
 const segDist = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
 // the smallest rectangle round a footprint (its sides along one of the footprint's edges): [cx, cz, length, width, angle]
 function minRect(p) {
@@ -448,10 +458,10 @@ async function main() {
   const lcell = 16, lnx = Math.round((dnx - 1) * cell / lcell), lnz = Math.round((dnz - 1) * cell / lcell), lc = new Uint8Array(lnx * lnz);
   for (let j = 0; j < lnz; j++) for (let i = 0; i < lnx; i++) { const cnt = new Uint8Array(8); for (const a of [-5, 0, 5]) for (const b of [-5, 0, 5]) cnt[wcAt(x0 + (i + 0.5) * lcell + a, z0 + (j + 0.5) * lcell + b)]++;
     let c = 0; for (let k = 1; k < 8; k++) if (cnt[k] > cnt[c]) c = k; lc[j * lnx + i] = c; }
-  const polyXZ = (nds) => nds.filter(q => O.nodes.has(q)).map(pt), bld0 = bldAll();
+  const polyXZ = (nds) => { const p = nds.filter(q => O.nodes.has(q)).map(pt); if (nds.luknje) p.luknje = nds.luknje.map(h => polyXZ(h)); return p; }, bld0 = bldAll();
   const fill = (poly, v, cond) => { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [x, z] of poly) { a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, z); b1 = Math.max(b1, z); }
     for (let j = Math.max(0, Math.floor((b0 - z0) / lcell)); j <= Math.min(lnz - 1, Math.floor((b1 - z0) / lcell)); j++) for (let i = Math.max(0, Math.floor((a0 - x0) / lcell)); i <= Math.min(lnx - 1, Math.floor((a1 - x0) / lcell)); i++) {
-      const x = x0 + (i + 0.5) * lcell, z = z0 + (j + 0.5) * lcell; if (inPoly(poly, x, z) && (!cond || cond(lc[j * lnx + i]))) lc[j * lnx + i] = v; } };
+      const x = x0 + (i + 0.5) * lcell, z = z0 + (j + 0.5) * lcell; if (inArea(poly, x, z) && (!cond || cond(lc[j * lnx + i]))) lc[j * lnx + i] = v; } };
   const water = areasOf(O, t => t.natural === 'water' || t.landuse === 'reservoir' || t.water != null).map(polyXZ);
   for (const p of water) fill(p, 5);
   // a ski run: within half its width of its line where the land cover is not forest (the run cleared through it), its middle 7 m anyway; one drawn
@@ -519,10 +529,10 @@ async function main() {
   // (uvoz.sideMax: a town's many streets thinned to the N that matter, the streets before the service roads, the longer first; none dropped without it)
   if (U.sideMax != null && SR.length > U.sideMax) { const keep = new Set(SR.slice().sort((a, b) => a[3] - b[3] || b[5] - a[5]).slice(0, U.sideMax)); SR = SR.filter(r => keep.has(r)); }
   // the buildings within 170 m ([x, z, length, width, angle, height (0: unknown), kind: 0 house or lodge, 1 big, 2 shed or garage, 3 hut]),
-  // the lakes, the car parks and the viewpoints by the road
+  // the lakes, the car parks and the viewpoints by the road (a lake's record holds its outer shore only: the game draws no island in it)
   const bld = bld0.filter(B => dRoad(B[0], B[1], 220) < 170 || zoneD(B[0], B[1]) < 40);
   const centroid = (p) => [p.reduce((a, q) => a + q[0], 0) / p.length, p.reduce((a, q) => a + q[1], 0) / p.length];
-  const lakes = water.filter(p => p.length > 3 && dRoad(...centroid(p), 500) < 320).map(p => [Math.round(polyArea(p)), ...p.slice(0, -1).flatMap(q => [+q[0].toFixed(1), +q[1].toFixed(1)])]);
+  const lakes = water.filter(p => p.length > 3 && dRoad(...centroid(p), 500) < 320).map(p => [Math.round(areaOf(p)), ...p.slice(0, -1).flatMap(q => [+q[0].toFixed(1), +q[1].toFixed(1)])]);
   // the rivers (OSM waterway=river, its ways joined end to end in the direction they flow): [width, x, z, x, z, ...] every ~8 m, only the stretches
   // within 320 m of the road (js/world-vrsic.js vrPrep: a bed dug into the terrain, the water sloping down it)
   const rivers = [], rw = O.ways.filter(w => w.tags.waterway === 'river'), used = new Set();
@@ -532,7 +542,7 @@ async function main() {
     const p = polyXZ(nds); if (p.length < 2) continue; let run = [];
     const flush = () => { if (run.length > 1 && lineLen(run) > 60) { const q = resample(run, 8); rivers.push([Math.round(Math.min(30, Math.max(12, wd || 18))), ...q.flatMap(v => [+v[0].toFixed(1), +v[1].toFixed(1)])]); } run = []; };
     for (const v of resample(p, 8)) { if (dRoad(v[0], v[1], 400) < 320) run.push(v); else flush(); } flush(); }
-  const pulls = areasOf(O, t => t.amenity === 'parking').map(polyXZ).filter(p => p.length > 3).map(p => { const [x, z] = centroid(p); return [+x.toFixed(1), +z.toFixed(1), Math.round(Math.sqrt(polyArea(p) / Math.PI)), Math.round(dRoad(x, z, 160))]; }).filter(p => p[3] < 110);
+  const pulls = areasOf(O, t => t.amenity === 'parking').map(polyXZ).filter(p => p.length > 3).map(p => { const [x, z] = centroid(p); return [+x.toFixed(1), +z.toFixed(1), Math.round(Math.sqrt(areaOf(p) / Math.PI)), Math.round(dRoad(x, z, 160))]; }).filter(p => p[3] < 110);
   const vistas = []; for (const [, nd] of O.nodes) if (nd.tags.tourism === 'viewpoint') { const [x, z] = G.xz(nd.lat, nd.lon), d = dRoad(x, z, 200); if (d < 150) vistas.push([+x.toFixed(1), +z.toFixed(1), Math.round(d)]); }
   const trees = []; for (const [, nd] of O.nodes) if (nd.tags.natural === 'tree') { const [x, z] = G.xz(nd.lat, nd.lon); if (dRoad(x, z, 100) < 80) trees.push(+x.toFixed(1), +z.toFixed(1)); }
   // the bends of the race (over 70 degrees within 80 m): metres after the start line, altitude, side, size; a hairpin is over 140 (the plan)
@@ -595,4 +605,4 @@ function writeTrack(f, d) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === url.fileURLToPath(import.meta.url)) main().catch(e => { console.error(e.stack || e.message); process.exit(1); });
 
-export { parseArgs, osmParse, osmLoad, geo, mosaic, copUrl, wcUrl, chainByKey, extendChain, ringsOf, areasOf, resample, smoothLine, openHairpins, lineCheck, bends, lineLen, roadHeights, rleLC, encDem, inPoly, polyArea, segDist, minRect, REPO };
+export { parseArgs, osmParse, osmLoad, geo, mosaic, copUrl, wcUrl, chainByKey, extendChain, ringsOf, areasOf, resample, smoothLine, openHairpins, lineCheck, bends, lineLen, roadHeights, rleLC, encDem, inPoly, polyArea, inArea, areaOf, segDist, minRect, REPO };

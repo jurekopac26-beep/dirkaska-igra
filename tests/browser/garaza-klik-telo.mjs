@@ -36,12 +36,12 @@ const T = checker(DEL === 1 ? 'garaza-klik' : 'garaza-klik-' + DEL), srv = await
 // cut out of the shell (muscle, srsen), a pick-up, a formula, a truck, an old body whose wing has no name of its own (kaze).
 const CARS = ['levs', 'kuna', 'kozorog', 'tiger', 'srsen', 'muscle', 'truck', 'formula', 'cisterna', 'kaze'];
 // What may be lit with a part: the names of the body's ranges; »own« = the part's own objects (cut-out panels, wheels).
-const MAY = { aero: /^(own|bumper[FR]|splitter|diffuser|plate|head[LR]|deli:aero|aero:aero|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
+const MAY = { spojler_spredaj: /^(own|bumperF|splitter|plate|head[LR]|deli:spojler_spredaj|aero:spredaj)$/, spojler_strani: /^(own|skirt[LR]?|sill|deli:spojler_strani|aero:strani)$/, spojler_zadaj: /^(own|bumperR|diffuser|plate|deli:spojler_zadaj|aero:zadaj|aero:lip)$/, vrata: /^(own|door.*|mirror[LR]|win:door.*)$/,
   hauba: /^(own|hood|cover|head[LR]|tail[LR]|part:hauba)$/, prtljaznik: /^(own|trunk|tailgate|spoiler|plate|wiperRear|tail[LR]|aero:krilo)$/, zarometi: /^(own|head[LR])$/, zadnje_luci: /^(own|tail[LR])$/,
   ogledala: /^(own|mirror[LR])$/, maska: /^(own|grille)$/, zatemnitev: /^(own|win:door.*|door.*)$/, platisca: /^(own|wheel)$/, zmigavci: /^(own|head[LR]|tail[LR])$/,
   streha: /^own$/, stresna_zajemalka: /^own$/, zaluzije: /^own$/, auspuh: /^(own|deli:auspuh)$/ };
 // The wing each of them leaves the works with, and the name it has in the body (»own« = a mesh or a cut-out without a name): it must be found by
-// a tap, and be lit alone. The rest have none.
+// a tap, and be lit alone. The rest have none: the place where it comes is tapped, and is lit alone (P2j).
 const WING = { levs: 'spoiler', kuna: 'spoiler', kozorog: 'wing', tiger: 'wing', srsen: 'wing', formula: 'own', kaze: 'own' };
 
 async function open(q) {
@@ -68,7 +68,7 @@ async function open(q) {
     // (what is outlined, by name: a range of the body, »deli:krilo« a part out of the shop, »aero:krilo« the wing that comes with a kit, »aero:lip« the lip on the lid the game adds with the grip)
     window.__lit = () => { G.frame(0.03); const c = G.cur, D = c.v.body.geometry.userData.deli || {}, r = new Set(), A = c.parts && c.parts.aero, it = A ? A.userData.items : [], inn = (o, q) => { for (; o; o = o.parent) if (o === q) return true; return false; };
       if (!G._dbg.dimOnly.ob) return null;
-      c.root.traverse(o => { if (!o.isMesh || !(o.layers.mask & 64)) return; const l = o.userData.lit; if (typeof l === 'string') return void r.add(l); const d = Object.keys(D).find(k => D[k].some(q => !o.geometry.index && o.geometry.drawRange.start === q[0])); if (d) return void r.add('deli:' + d.replace('+', '')); const t = it.find(t => inn(o, t.o)); if (t) return void r.add('aero:' + (t.from === 'drop' ? 'krilo' : t.from === 'up' ? 'lip' : 'aero'));
+      c.root.traverse(o => { if (!o.isMesh || !(o.layers.mask & 64)) return; const l = o.userData.lit; if (typeof l === 'string') return void r.add(l); const d = Object.keys(D).find(k => D[k].some(q => !o.geometry.index && o.geometry.drawRange.start === q[0])); if (d) return void r.add('deli:' + d.replace('+', '')); const t = it.find(t => inn(o, t.o)); if (t) return void r.add('aero:' + (t.from === 'drop' ? 'krilo' : t.from === 'up' ? 'lip' : t.from === 'front' ? 'spredaj' : t.from === 'side' ? 'strani' : 'zadaj'));
         r.add(o === c.v.body ? 'BODY' : (c.wheels || []).some(w => w.obj && inn(o, w.obj)) ? 'wheel' : 'own'); }); return [...r]; };
     window.__st = () => ({ st: GarageKlik.M.root.dataset.st, el: GarageKlik.M.st.el, busy: G.busy }); });
   return { page, errors, ctx, st: () => page.evaluate(() => __st()), tap: async (p) => { await page.touchscreen.tap(p[0], p[1]); } };
@@ -87,10 +87,10 @@ async function every(name, wing) {
     const at = await page.evaluate(([el, p]) => __near(el, p) || __parts()[el] || null, [el, P[el]]);
     if (!at) { bad.push({ want: el, at: P[el], gone: 1 }); continue; }
     await tap(at); const r = await page.evaluate(() => { const s = __st(); return { ...s, lit: __lit() }; });
-    seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== wing : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
-    await page.evaluate(async () => { const W = Garage3D.winState || {}; GarageKlik.back(); Garage3D.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') Garage3D.win(k); await __until(() => !Garage3D.moving, 40, 0.25); }); }   // (a door, a lid or a pane opens at the first touch: shut again)
+    seen.push(el + ':' + (r.lit || []).join('+')); if (r.st !== 'del' || r.el !== el || !r.lit || !r.lit.length || (el === 'krilo' ? r.lit.sort().join() !== (wing || 'own') : !MAY[el] || !r.lit.every(n => MAY[el].test(n)))) bad.push({ want: el, at, ...r });
+    await page.evaluate(async () => { const W = Garage3D.winState || {}; GarageKlik.back(); Garage3D.openPart(null); for (const k in W) if (W[k] === 1 && k !== 'tint') Garage3D.win(k); await __until(() => !Garage3D.moving && !(Garage3D.cabUp > 0), 40, 0.25); }); }   // (a door, a lid or a pane opens at the first touch: shut again, and all the way: CISTERNA's whole cab comes down later than the camera is back)
   T.check(`${name}: every part tapped opens its own choices and is outlined alone`, seen.length >= 3 && !bad.length, J(bad.length ? bad : seen).slice(0, 700));
-  T.check(`${name}: ${wing ? 'its own wing can be tapped' : 'no wing where there is none'}`, !!P.krilo === !!wing, J([P.krilo, wing]));
+  T.check(`${name}: ${wing ? 'its own wing can be tapped' : 'the place of the upper rear spoiler can be tapped'}`, !!P.krilo, J([P.krilo, wing]));
 }
 
 const size = async (w, h) => { await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))); };   // (the menu is laid out anew in the frame after)
@@ -136,7 +136,7 @@ await page.evaluate(async () => { GarageKlik.back(); __garage.hold = false; __ga
 
 // The same once more with parts out of the shop (a finger on the wing used to outline the kit's sills, splitter and diffuser too): a wing beside
 // a kit, the dearest kit, which brings a wing of its own, and a wing alone, whose grip brings the game's plain kit with a lip on the lid.
-for (const [name, fits, wing] of [['levs with a wing and a kit from the shop', [['krilo', [1, 0]], ['aero', [2, 0]]], 'deli:krilo,spoiler'], ['levs with the kit that has a wing', [['krilo', null], ['aero', [3, 0]]], 'aero:krilo,spoiler'], ['levs with a wing alone', [['aero', null], ['krilo', [2, 1]]], 'deli:krilo,spoiler']]) {
+for (const [name, fits, wing] of [['levs with a wing and a kit from the shop', [['krilo', [1, 0]], ['spojler_spredaj', [2, 0]], ['spojler_strani', [2, 0]], ['spojler_zadaj', [2, 0]]], 'deli:krilo,spoiler'], ['levs with the three lower spoilers and no wing', [['krilo', null], ['spojler_spredaj', [3, 0]], ['spojler_strani', [3, 0]], ['spojler_zadaj', [3, 0]]], WING.levs], ['levs with a wing alone', [['spojler_spredaj', null], ['spojler_strani', null], ['spojler_zadaj', null], ['krilo', [2, 1]]], 'deli:krilo,spoiler']]) {
   const on = await page.evaluate(async (fits) => { for (const [el, k] of fits) { GarageKlik.back(); __garage.fit(el, k); await __adv(0.5); Garage3D.skip(); await __until(() => !Garage3D.busy, 200, 0.25); } await __until(() => !Garage3D.moving, 40, 0.25); return Garage3D.cur.spec.deli; }, fits);
   await every(name, wing); T.check(name + ': on the car', fits.every(([el, k]) => !!on[el] === !!k), J(on));
 }
@@ -171,8 +171,8 @@ const hits = (el, from) => page.evaluate(async ([el, from]) => { GarageKlik.back
         if (!h.length || Math.min(...h.map(q => q.distance)) < ray.ray.origin.distanceTo(w) - 0.02) continue;
         const q = GarageKlik.P.partAt((v.x + 1) / 2 * W, (1 - v.y) / 2 * H), n = q ? q.el : '-'; out.seen++; if (n === el) out.own++; else out[n] = (out[n] || 0) + 1; } } }
   return out; }, [el, from]);
-{ const bad = [], L = {}; for (const [id, el, fit, lit, ...asks] of [['levs', 'krilo', [2, 1], /^(deli:krilo|spoiler)( (deli:krilo|spoiler))?$/, ['krilo'], ['aero', 'up']],
-    ['levs', 'aero', [2, 0], /^(aero:aero|aero:lip|deli:aero|bumper[FR]|splitter|diffuser|own)( (aero:aero|aero:lip|deli:aero|bumper[FR]|splitter|diffuser|own))*$/, ['krilo', 'drop']], ['los4x4', 'krilo', [2, 1], /^aero:krilo$/, ['krilo', 'drop']],
+{ const bad = [], L = {}; for (const [id, el, fit, lit, ...asks] of [['levs', 'krilo', [2, 1], /^(deli:krilo|spoiler)( (deli:krilo|spoiler))?$/, ['krilo']],
+    ['levs', 'spojler_spredaj', [2, 0], /^(bumperF )?deli:spojler_spredaj$/], ['levs', 'spojler_strani', [2, 0], /^deli:spojler_strani$/], ['levs', 'spojler_zadaj', [2, 0], /^(bumperR )?deli:spojler_zadaj$/], ['los4x4', 'krilo', [2, 1], /^(aero:krilo|deli:krilo)$/],
     ['levs', 'auspuh', [1, 1], /^deli:auspuh$/], ['kuna', 'auspuh', null, /^own$/], ['osa', 'auspuh', null, /^own$/],
     ['zmaj', 'prtljaznik', [1, 1], /^(trunk|deli:prtljaznik)( (trunk|deli:prtljaznik))?$/], ['truck', 'krilo', [2, 1], /^old$/], ['truck', 'auspuh', [1, 1], /^old$/], ['truck', 'ogledala', [1, 1], /^old$/], ['formula', 'krilo', [2, 1], /^(own|old)( old)?$/]]) {
     await page.evaluate((id) => { __garage.S.cars[id].own = true; }, id);

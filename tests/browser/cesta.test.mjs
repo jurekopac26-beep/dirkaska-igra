@@ -468,7 +468,7 @@ try {
       if (o.userData.stranska) { strips++; const I = o.geometry.index, n = I ? I.count : A.count; for (let k = 0; k < A.count; k++) { const q = pt(k); V.push(q[0], q[1]); }
         for (let t = 0; t < n; t += 3) tri.push([pt(I ? I.getX(t) : t), pt(I ? I.getX(t + 1) : t + 1), pt(I ? I.getX(t + 2) : t + 2)]); }
       else if (o.material && !Array.isArray(o.material) && o.material.userData.crte) for (let k = 0; k < A.count; k++) { const q = pt(k); L.push(q[0], q[1]); }
-      else if (o.geometry.attributes.color && o.material && !o.material.map) { const c = o.geometry.attributes.color; for (let k = 0; k < A.count; k++) if (c.getX(k) > 0.85 && c.getY(k) > 0.85 && c.getZ(k) > 0.8) WH.push(...pt(k)); } });
+      else if (!/^parkirani/.test(o.name) && o.geometry.attributes.color && o.material && !o.material.map) { const c = o.geometry.attributes.color; for (let k = 0; k < A.count; k++) if (c.getX(k) > 0.85 && c.getY(k) > 0.85 && c.getZ(k) > 0.8) WH.push(...pt(k)); } });
     const G = new Map(), C = 4, key = (a, b) => a * 100003 + b;   // (the strips' triangles in a grid of 4 m: the strip's surface under a point)
     tri.forEach((t, id) => { for (let gx = Math.floor(Math.min(t[0][0], t[1][0], t[2][0]) / C); gx <= Math.floor(Math.max(t[0][0], t[1][0], t[2][0]) / C); gx++)
       for (let gz = Math.floor(Math.min(t[0][1], t[1][1], t[2][1]) / C); gz <= Math.floor(Math.max(t[0][1], t[1][1], t[2][1]) / C); gz++) { const k = key(gx, gz); if (!G.has(k)) G.set(k, []); G.get(k).push(id); } });
@@ -487,7 +487,7 @@ try {
         const bi = nearest(x, z, i0, i1), q = T.idx(bi * T.ds), l = sd * lat(x, z, q), e = T.wAt(q); if (l < e - 0.6 || l > e - 0.15) continue;
         const al = bi * T.ds + (x - T.px[q]) * T.tx[q] + (z - T.pz[q]) * T.tz[q] - a; if (al > 1 && al < b - a - 1) mid++; else if (al >= -4 && al <= 1) pre++; else if (al >= b - a - 1 && al <= b - a + 4) post++; }
       if (!mid && pre && post) broken++; if (mid && pre && post) through++; }
-    // (a side road's own paint: white vertex colour, untextured, flat on its strip (within 8 cm above it), off the main road's asphalt, not a post)
+    // (a side road's own paint: white vertex colour, untextured, flat on its strip (within 8 cm above it), off the main road's asphalt, not a post, not a parked car's wheel)
     for (let k = 0; k < WH.length; k += 3) { const x = WH[k], z = WH[k + 1], y = WH[k + 2], ys = onStrip(x, z); if (ys === null || y < ys - 0.005 || y > ys + 0.08) continue;
       let post = false; for (let j = 0; j < P.length; j += 4) if ((P[j] - x) ** 2 + (P[j + 2] - z) ** 2 < 0.16) { post = true; break; } if (post) continue;
       let m = 1e18, mi = 0; for (let i = 0; i < T.N; i++) { const d = (x - T.px[i]) ** 2 + (z - T.pz[i]) ** 2; if (d < m) { m = d; mi = i; } }

@@ -8,6 +8,8 @@
 // GPU; then garbage collection) and with Chromium's own counters of the page's event listeners and DOM nodes (CDP Performance.getMetrics).
 // The 1st race warms up (the first shaders, the caches); after the 9th the counts stay within a bound of those after the 1st, and no race
 // adds more than STEP MB of heap at once (a world that keeps its last build alive: Crystal Palace's CPK kept ~40 MB, O-1-31, 5)
+// Last the lake, a track without the people's scenes of js/world-ljudje.js, right after the test circuit, which has them: what only the next
+// track's scenes replace is seen there
 //   node tests/browser/memory3.test.mjs                  today's tracks (UTC)
 //   MEM_NOC=20815 node tests/browser/memory3.test.mjs    the tracks of another day (its number since 1970, printed by the test); a night's again
 import { serve, launch, openGame, startTrack, simulate, driveToResults, checker, PROGA } from './lib.mjs';
@@ -103,6 +105,12 @@ try {
     races.push(await measure());
     console.log(`race ${k + 1} (${pick[k]}, ${Math.round((Date.now() - t0) / 1000)} s): ${JSON.stringify(races[k], (key, v) => typeof v === 'number' ? +v.toFixed(1) : v)}`);
   }
+  // (after every race above the test circuit is built, and its own build takes the place of what a module still held of the last world: what a
+  // track that builds less leaves there is not seen. So once more from the circuit, with its people's scenes, straight to the lake, built without
+  // them (a test track has only the roadside crowd): js/world-ljudje.js OUT, 146 MB of Spa kept there, 1. 1. 2027)
+  const BARE = 'jezero';
+  await note(); await load(BARE);
+  const left = await page.evaluate(async () => { for (let i = 0; i < 3; i++) { if (window.gc) window.gc(); await new Promise(r => setTimeout(r, 150)); } return window.__worlds.filter(([, w]) => w.deref()).map(([id]) => id); });
   T.check(`${N} races on ${N} tracks, each to the results`, races.length === N && new Set(pick).size === N, pick.join(', '));
   T.check('a phone: touch, coarse pointer, its pixel ratio', await page.evaluate(() => matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0 && devicePixelRatio > 2), '');
   // (the event listeners vary with the last track's screen, 147 -> 331 once and down again on the next: the lowest of the last 3 races, which a
@@ -113,6 +121,7 @@ try {
   T.check(`no race adds more than ${STEP} MB of JavaScript memory (${WARM} MB for the 2nd and 3rd; a world kept alive after its race)`, over[at - 1] <= 0, `most ${+big.toFixed(1)} MB, race ${at + 1} (${pick[at]})`);
   const kept = [...new Set(races.flatMap(r => r.kept))];   // (what a module's variable still holds after its track is left: docs/realizem.md, 10)
   T.check('no track keeps its world after the race (nor one of the warm-up)', !kept.length, kept.join(', '));
+  T.check(`a track without people's scenes (${BARE}) lets the last one's world go`, !left.length && await page.evaluate(() => !(Render.world.dyn && Render.world.dyn.people)), left.join(', '));
   T.check('no page errors', !errors.length, errors.slice(0, 5).join(' | '));
 } finally {
   await browser.close(); await srv.close();

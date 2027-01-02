@@ -154,12 +154,12 @@
  "world": {
   "trebevic": {
    "meshes": 2141,
-   "verts": 893752,
+   "verts": 894092,
    "instances": 49246,
-   "props": 104,
+   "props": 956,
    "crowd": 165,
-   "world": "138310b1",
-   "propsHash": "4adeffb",
+   "world": "c7ec070b",
+   "propsHash": "b1010d44",
    "floor": "b0146d30/9296",
    "groups": {
     "-:MeshLambertMaterial": "c7536f0",
@@ -178,8 +178,8 @@
     "vrsta-grm:MeshLambertMaterial": "4dda2c64",
     "podrast-trava:MeshLambertMaterial": "917216c",
     "podrast-grmi:MeshLambertMaterial": "49867777",
-    "parkirani-blizu:MeshPhongMaterial": "971b1f57",
-    "parkirani-dalec:MeshPhongMaterial": "40c5ee51"
+    "parkirani-blizu:MeshPhongMaterial": "8f78e41c",
+    "parkirani-dalec:MeshPhongMaterial": "df77430f"
    }
   }
  }

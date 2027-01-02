@@ -1,7 +1,7 @@
 {
  "sim": {
   "zurich/race/cs": {
-   "digest": "f2a0b693777002a87ae889d6",
+   "digest": "68a3f63c63a28bab9b3de261",
    "lead": 2430.4,
    "car0": [
     1371.68,
@@ -15,7 +15,7 @@
    }
   },
   "zurich/demo/cs": {
-   "digest": "598bd7a8f405ab70c8d4f3ac",
+   "digest": "06bccbb1d85230d14cd0b08b",
    "lead": 2520.7,
    "car0": [
     1308.61,
@@ -29,7 +29,7 @@
    }
   },
   "zurich/upg/cs": {
-   "digest": "2465e3751ce8e19df2b214a6",
+   "digest": "a80dc61d3988bb0dc3e94f45",
    "lead": 2547.8,
    "car0": [
     1291.24,
@@ -43,11 +43,11 @@
    }
   },
   "zurich/crash/cs": {
-   "digest": "3ea3f640385360cab6bf1771",
+   "digest": "f9c70858a97051affc842761",
    "lead": 2412.3,
    "car0": [
-    1313.08,
-    -452.51
+    1313.04,
+    -452.48
    ],
    "cover": {
     "dmg": 0.47,
@@ -71,11 +71,11 @@
    }
   },
   "zurich/lm/cs": {
-   "digest": "c268ae25b70a2aae3d352666",
+   "digest": "b8409432ff4eb4b8cd74032a",
    "lead": 2687.1,
    "car0": [
-    1246.49,
-    -677.1
+    1246.65,
+    -677.17
    ],
    "cover": {
     "dmg": 0.22,
@@ -103,12 +103,12 @@
   "zurich/cs": {
    "finished": 13,
    "cars": 13,
-   "winner": 359.02,
+   "winner": 359.3,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "bb2b8d7ad59f8b11dadd0764"
+   "digest": "1a528e16a3dba824b8b833c0"
   },
   "zurich/cs/rain": {
    "finished": 13,
@@ -118,7 +118,7 @@
    "walls": 2,
    "rescues": 0,
    "nan": false,
-   "digest": "b69273ab3ed4539271468a48"
+   "digest": "3efa932dbc1c385ed4b57708"
   },
   "zurich/cs/formula": {
    "finished": 13,
@@ -133,12 +133,12 @@
   "zurich/cs/lm": {
    "finished": 13,
    "cars": 13,
-   "winner": 322.49,
+   "winner": 322.47,
    "spins": 0,
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "f118d48c9a8061d430558750"
+   "digest": "a35b4e829a183db296be6811"
   },
   "zurich/cs/car": {
    "finished": 13,
@@ -148,34 +148,34 @@
    "walls": 0,
    "rescues": 0,
    "nan": false,
-   "digest": "2527fc97336a4de544bfe438"
+   "digest": "a3dcd23d08c6b177cb391f15"
   }
  },
  "world": {
   "zurich": {
-   "meshes": 874,
-   "verts": 5061516,
-   "instances": 4772,
-   "props": 0,
+   "meshes": 878,
+   "verts": 5096909,
+   "instances": 6138,
+   "props": 16,
    "crowd": 7,
-   "world": "b749f409",
-   "propsHash": "811c9dc5",
+   "world": "c970462e",
+   "propsHash": "9aae0f26",
    "floor": null,
    "groups": {
-    "-:MeshLambertMaterial": "18c3e10c",
-    "-:MeshBasicMaterial": "e7a3a59b",
-    "-:MeshPhongMaterial": "22f98425",
-    "zhNight:ShaderMaterial": "1dcee759",
+    "-:MeshLambertMaterial": "54d1bcc5",
+    "-:MeshBasicMaterial": "725655f1",
+    "-:MeshPhongMaterial": "30a4fd42",
+    "zhNight:ShaderMaterial": "1de1c738",
     "zhFar:MeshLambertMaterial": "5c2691a8",
     "crowd:MeshLambertMaterial": "28d67cc1",
-    "zhSenca:MeshBasicMaterial": "30251e4a",
-    "ao:MeshBasicMaterial": "11f28ad6",
+    "zhSenca:MeshBasicMaterial": "7ab88de",
+    "ao:MeshBasicMaterial": "5af2769f",
     "tyremarks:MeshBasicMaterial": "5f1b7dff",
     "roadwear:MeshLambertMaterial": "55a2b9a4",
-    "vrsta-listavec:MeshLambertMaterial": "4dc58cb2",
-    "vrsta-smreka:MeshLambertMaterial": "304a9780",
-    "parkirani-blizu:MeshPhongMaterial": "f3ea5267",
-    "parkirani-dalec:MeshPhongMaterial": "58a04e78"
+    "vrsta-listavec:MeshLambertMaterial": "2e3947b5",
+    "vrsta-smreka:MeshLambertMaterial": "e6ed1476",
+    "parkirani-blizu:MeshPhongMaterial": "4b8662e1",
+    "parkirani-dalec:MeshPhongMaterial": "e13988f2"
    }
   }
  }

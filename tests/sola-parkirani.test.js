@@ -35,7 +35,7 @@ const step = (r, thr, brk, steer) => { const P = r.player; Math.random = seeded(
 const put = (r, x, z, h, v) => { const P = r.player; P.x = P.px = x; P.z = P.pz = z; P.h = P.ph = h; P.vx = Math.cos(h) * v; P.vz = Math.sin(h) * v; P.w = 0; P.locked = false; };
 const r0 = drive(), T = r0.track, L = LOT.layout(T), nAll = L.cars.length + L.trucks.length;
 step(r0, 0, 0); const cnt = PA.count();
-check('all the lot\'s cars can be knocked but the four with no model of their length', cnt.list === nAll - 4 && cnt.act <= 2 && cnt.hit === 0, JSON.stringify(cnt) + ' of ' + nAll);
+check('all the lot\'s vehicles can be knocked, those with no model of their length too (P28)', cnt.list === nAll && cnt.act <= 2 && cnt.hit === 0, JSON.stringify(cnt) + ' of ' + nAll);
 
 // a car with free ground behind it, driven into from the aisle
 const free = (x, z, r) => !B.at(x, z, r) && x > LOT.LOT.x0 + 3 && x < LOT.LOT.x1 - 3 && z > LOT.LOT.z0 + 3 && z < LOT.LOT.z1 - 3;

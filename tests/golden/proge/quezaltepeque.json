@@ -154,12 +154,12 @@
  "world": {
   "quezaltepeque": {
    "meshes": 586,
-   "verts": 828223,
+   "verts": 829158,
    "instances": 4687,
-   "props": 51,
+   "props": 117,
    "crowd": 38,
-   "world": "20fd398f",
-   "propsHash": "f08c4af7",
+   "world": "da4b359",
+   "propsHash": "23c16178",
    "floor": "1c399604/6440",
    "groups": {
     "-:MeshLambertMaterial": "861ec6d8",
@@ -189,8 +189,8 @@
     "vrsta-palma:MeshLambertMaterial": "94d74c96",
     "zaslon-okvir:MeshLambertMaterial": "f1bc7602",
     "zaslon-slika:MeshBasicMaterial": "2b45a683",
-    "parkirani-blizu:MeshPhongMaterial": "3fa5c60d",
-    "parkirani-dalec:MeshPhongMaterial": "d78aefb"
+    "parkirani-blizu:MeshPhongMaterial": "9cea3939",
+    "parkirani-dalec:MeshPhongMaterial": "6eadf425"
    }
   }
  }

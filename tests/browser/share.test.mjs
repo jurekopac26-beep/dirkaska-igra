@@ -26,7 +26,7 @@ try {
   await pa.evaluate(() => { const g = window.__game; g.onAction('to-title'); g.onAction('to-board'); });
   await pa.waitForTimeout(300);
   const b1 = await pa.evaluate(() => ({ box: document.querySelector('.gh-box').innerText.replace(/\s+/g, ' '), acts: [...document.querySelectorAll('.gh-box [data-act]')].map(b => b.dataset.act) }));
-  await pa.evaluate(() => window.__game.onAction('gh-link')); await pa.waitForTimeout(800);
+  await pa.evaluate(() => window.__game.onAction('gh-link')); await pa.waitForFunction(() => window.__game.ghostLink, null, { timeout: 30000 }).catch(() => 0); await pa.waitForTimeout(800);   // (the link is packed in the background: on a busy machine over 0.8 s)
   const link = await pa.evaluate(() => window.__game.ghostLink), clip = await pa.evaluate(() => navigator.clipboard.readText().catch(() => ''));
   T.check('the leaderboard: the player\'s ghost (a flying lap) to share (a link, a file, a challenge); the link (#duh=..., under 16 000 characters) copied', /Tvoj duh: \d\d:\d\d\.\d{3} \(leteči krog\)/.test(b1.box) && b1.acts.join() === 'gh-link,gh-file,gh-chal,gh-import' && /#duh=[\w-]{200,}$/.test(link || '') && link.length < 16000 && clip === link,
     JSON.stringify({ b1, len: link && link.length }));

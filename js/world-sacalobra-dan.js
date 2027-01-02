@@ -24,6 +24,7 @@
   function build(ctx) {
     const { scen, excluded, CR } = ctx, mode = opt(), PI = Math.PI;
     const sStart = T.startS, sFin = T.finishS, sMax = (T.N - 2) * T.ds, gy = caGround, near = (x, z) => vrNear(x, z).dd;
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const st = { mode, discs: 0, fences: 0, tapeM: 0, marshals: 0, cars: 0, at: [] };   // (at: [what, x, z] of the discs, for the pictures and the tests)
     const mine = [];
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
@@ -45,29 +46,30 @@
     const oct = (g, c, ux, uz, r, col, nx, nz) => { const P = []; for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * 2 * PI; P.push([c[0] + ux * Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2] + uz * Math.cos(a) * r]); }
       for (const f of [-1, 1]) { const ix = c[0] - nx * f, iz = c[2] - nz * f, o = f * 0.012; for (let k = 1; k < 7; k++) g.triO([P[0][0] + nx * o, P[0][1], P[0][2] + nz * o], [P[k][0] + nx * o, P[k][1], P[k][2] + nz * o], [P[k + 1][0] + nx * o, P[k + 1][1], P[k + 1][2] + nz * o], f > 0 ? col : lite(col, 0.82), [ix, c[1], iz]); } };
     // a control disc of 70 cm on a post, its face across the road (towards the coming cars); 'chq' the finish: a chequered square in a white disc
-    const disc = (p, col, chq) => { if (!p) return; const g = scen.get(p.x, p.z), h = 1.75, c = [p.x, p.y + h, p.z];
+    const disc = P11('tabla_1', (p, col, chq) => { if (!p) return; const g = scen.get(p.x, p.z), h = 1.75, c = [p.x, p.y + h, p.z];   // P11
       box(g, p.x, p.y - 0.1, p.z, 0.06, h + 0.05, 0.06, p.rot, POLE, null, true);
       oct(g, c, p.ox, p.oz, 0.35, col, p.tx, p.tz);
       if (chq) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) { const u = (i - 1) * 0.15, v = (j - 1) * 0.15, cx = c[0] + p.ox * u, cz = c[2] + p.oz * u, cy = c[1] + v;
         for (const f of [-1, 1]) { const o = f * 0.02, A = (du, dv) => [cx + p.ox * du + p.tx * o, cy + dv, cz + p.oz * du + p.tz * o]; g.quadO(A(-0.075, -0.075), A(0.075, -0.075), A(0.075, 0.075), A(-0.075, 0.075), INK, [cx - p.tx * f, cy, cz - p.tz * f]); } }
-      claim(p, 0.4); st.discs++; st.at.push([chq ? 'cilj' : col === YEL ? 'rumena' : col === RED ? 'rdeca' : 'bez', +p.x.toFixed(1), +p.z.toFixed(1)]); };
+      claim(p, 0.4); st.discs++; st.at.push([chq ? 'cilj' : col === YEL ? 'rumena' : col === RED ? 'rdeca' : 'bez', +p.x.toFixed(1), +p.z.toFixed(1)]); });   // P11
     // the no-entry disc where the road is shut (red ring, white bar), 60 cm, on a post
-    const noEntry = (p) => { if (!p) return; const g = scen.get(p.x, p.z), h = 1.9, c = [p.x, p.y + h, p.z];
+    const noEntry = P11('tabla_1', (p) => { if (!p) return; const g = scen.get(p.x, p.z), h = 1.9, c = [p.x, p.y + h, p.z];   // P11
       box(g, p.x, p.y - 0.1, p.z, 0.06, h + 0.05, 0.06, p.rot, POLE, null, true); oct(g, c, p.ox, p.oz, 0.3, RED, p.tx, p.tz);
       for (const f of [-1, 1]) { const o = f * 0.025, A = (du, dv) => [c[0] + p.ox * du + p.tx * o, c[1] + dv, c[2] + p.oz * du + p.tz * o]; g.quadO(A(-0.21, -0.05), A(0.21, -0.05), A(0.21, 0.05), A(-0.21, 0.05), WHITE, [c[0] - p.tx * f, c[1], c[2] - p.tz * f]); }
-      claim(p, 0.4); st.discs++; st.at.push(['zaprto', +p.x.toFixed(1), +p.z.toFixed(1)]); };
+      claim(p, 0.4); st.discs++; st.at.push(['zaprto', +p.x.toFixed(1), +p.z.toFixed(1)]); });   // P11
     // a steel crowd fence, 2.5 m x 1.1 m of galvanised tube on two feet (the closure at the ends, out of the way beside the road)
-    const fence = (p) => { const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;
+    const fence = P11('zapora', (p) => { const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = p.y - 0.03;   // P11
       box(g, p.x, y + 1.05, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true); box(g, p.x, y + 0.18, p.z, 2.5, 0.05, 0.05, p.rot, STEEL, null, true);
       for (const d of [-1.22, 1.22]) { box(g, p.x + c * d, y, p.z + s * d, 0.05, 1.1, 0.05, p.rot, STEEL, null, true); box(g, p.x + c * d * 0.8, y, p.z + s * d * 0.8, 0.06, 0.05, 0.6, p.rot, STEEL, null, true); }
       for (let k = -3; k <= 3; k++) box(g, p.x + c * k * 0.3, y + 0.2, p.z + s * k * 0.3, 0.03, 0.86, 0.03, p.rot, STEEL, null, true);
-      st.fences++; };
+      st.fences++; });   // P11
     const fenceRow = (sa, n, side, ex) => { for (let k = 0; k < n; k++) { const p = pt(sa + k * 2.56, side, ex); if (ok(p, 1.2, 0.4)) { claim(p, 1.2); fence(p); } } };
     // red tape on thin stakes, ~0.9 m up (the public may not stand there)
     const tape = (sa, sb, side, ex) => { let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3.5) { const p = pt(s, side, ex); if (!p || near(p.x, p.z) < 0.4 || excluded(p.x, p.z)) { a = null; continue; }
-        const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.08, 0.04, p.rot, POLE, null, true);
+        P11.trak(() => { const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.1, p.z, 0.04, 1.08, 0.04, p.rot, POLE, null, true);   // P11
         if (a && Math.abs(a.y - p.y) < 2) { for (const f of [-1, 1]) g.quadO([a.x, a.y + 0.88, a.z], [p.x, p.y + 0.88, p.z], [p.x, p.y + 0.95, p.z], [a.x, a.y + 0.95, a.z], f > 0 ? TAPE : WHITE, [(a.x + p.x) / 2 - p.ox * f, a.y + 0.9, (a.z + p.z) / 2 - p.oz * f]); st.tapeM += 3.5; }
+        });   // P11
         a = p; } };
     const marshal = (p) => { if (!p || !CR || near(p.x, p.z) < 0.5 || excluded(p.x, p.z)) return; if (crowdPut(CR, p.x, gy(p.x, p.z), p.z, -p.ox, -p.oz, { col: HIO, staff: true, pose: 0 }, 1)) { claim(p, 0.4); st.marshals++; } };
     // the organiser's light car with an amber beacon, parked off the road

@@ -154,12 +154,12 @@
  "world": {
   "ujarras": {
    "meshes": 1230,
-   "verts": 2489577,
+   "verts": 2489629,
    "instances": 142,
-   "props": 177,
+   "props": 1941,
    "crowd": 76,
-   "world": "29c6ff27",
-   "propsHash": "f8237378",
+   "world": "222fa0a8",
+   "propsHash": "7dabc76c",
    "floor": "fafcd9cc/7728",
    "groups": {
     "-:MeshLambertMaterial": "5cf12c46",
@@ -185,8 +185,8 @@
     "lifeShadow:MeshBasicMaterial": "475371bb",
     "life:MeshBasicMaterial": "52c1b71",
     "vrsta-grm:MeshLambertMaterial": "ffb3c097",
-    "parkirani-blizu:MeshPhongMaterial": "f0de25a1",
-    "parkirani-dalec:MeshPhongMaterial": "bc657540"
+    "parkirani-blizu:MeshPhongMaterial": "d8600ad3",
+    "parkirani-dalec:MeshPhongMaterial": "191ff934"
    }
   }
  }

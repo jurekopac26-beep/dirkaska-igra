@@ -154,13 +154,13 @@
  "world": {
   "hakone": {
    "meshes": 6907,
-   "verts": 5942166,
+   "verts": 5942351,
    "instances": 38563,
-   "props": 0,
+   "props": 5161,
    "crowd": 55,
-   "world": "87ae8428",
-   "propsHash": "811c9dc5",
-   "floor": null,
+   "world": "9d565824",
+   "propsHash": "61215fad",
+   "floor": "edb62685/53368",
    "groups": {
     "-:MeshLambertMaterial": "cc0a6238",
     "-:MeshPhongMaterial": "c94ab222",
@@ -176,8 +176,8 @@
     "life:MeshLambertMaterial": "4c361d29",
     "lifeShadow:MeshBasicMaterial": "286db9d2",
     "life:MeshBasicMaterial": "e82eaf64",
-    "parkirani-blizu:MeshPhongMaterial": "dffc4bd8",
-    "parkirani-dalec:MeshPhongMaterial": "bacd9f32"
+    "parkirani-blizu:MeshPhongMaterial": "4457d41e",
+    "parkirani-dalec:MeshPhongMaterial": "1cd7baa2"
    }
   }
  }

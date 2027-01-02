@@ -1,6 +1,5 @@
 // The opened recording (.rrp) shows the city as the race had it: Zurich's trams. A race in the traffic has them in motion, so the standing
-// ones (world.tramStand) are out of sight, in the race and in its saved recording opened later; the barrier's gaps (world.tramGates) are
-// shut there, as no tram of that race drives in it. The recording of a plain race has them standing, as that race did.
+// ones (world.tramStand) are out of sight, in the race and in its saved recording opened later. The recording of a plain race has them standing, as that race did.
 //   node tests/browser/posnetek-tramvaj.test.mjs
 import { serve, launch, openGame, checker } from './lib.mjs';
 
@@ -18,7 +17,7 @@ const HOOK = () => {
     } catch (_) { /* not loaded yet */ }
   }, 1);
 };
-const SEE = () => { const g = window.__game, w = window.__w; return { w: !!w, stand: !!(w && w.tramStand.visible), gates: !!(w && w.tramGates.visible), n: w ? w.tramStand.children.length : 0, tf: !!g.race.tf, here: !!(g.replay && g.replay.here) }; };
+const SEE = () => { const g = window.__game, w = window.__w; return { w: !!w, stand: !!(w && w.tramStand.visible), n: w ? w.tramStand.children.length : 0, tf: !!g.race.tf, here: !!(g.replay && g.replay.here) }; };
 async function run(mode, traffic) {
   const { page, errors } = await openGame(browser, `${srv.base}/index.html?proga=zurich&nacin=${mode}&t=1`, { quality: 'low', shadows: 0, camera: 'chase' }, { width: 480, height: 270 }, { seed: 1836, init: HOOK });
   await page.waitForFunction(() => window.__game.quick && window.__game.quick.done, null, { timeout: 300000, polling: 250 });
@@ -31,7 +30,7 @@ async function run(mode, traffic) {
   await page.evaluate(() => { const b = document.querySelector('#nk-vpr [data-v=ne]'); if (b) { b.click(); b.click(); } });   // (the question whether to keep this race: no)
   await page.waitForFunction(() => window.__game.replay && !window.__game.replay.here, null, { timeout: 240000, polling: 250 });
   const file = await page.evaluate(SEE);
-  T.check(`${mode}: the saved recording opened: the standing trams ${traffic ? 'not there either, the barrier whole' : 'there too'}`, file.w && file.stand === race.stand && (!traffic || file.gates), JSON.stringify(file));
+  T.check(`${mode}: the saved recording opened: the standing trams ${traffic ? 'not there either' : 'there too'}`, file.w && file.stand === race.stand, JSON.stringify(file));
   T.check(`${mode}: no errors`, !errors.length, errors.slice(0, 3).join(' | '));
   await page.close();
 }

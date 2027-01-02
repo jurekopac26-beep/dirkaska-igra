@@ -22,6 +22,7 @@
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const st = { opt, closures: 0, barriers: 0, cones: 0, canopies: 0, stands: 0, vans: 0, staff: 0, fans: 0 };
     const G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const inTun = (s) => s > ts0 - 25 && s < ts1 + 25;
     const mine = [];
     const taken = (x, z, r) => { for (const m of mine) if ((x - m[0]) ** 2 + (z - m[1]) ** 2 < (r + m[2]) ** 2) return true; return false; };
@@ -41,27 +42,27 @@
     const man = (x, z, fx, fz, col) => { if (!CR || clr(x, z) < 0.8 || inBld(x, z, 0.3) || gy(x, z) < 0.9) return false; const ok = crowdPut(CR, x, gy(x, z), z, fx, fz, { col, staff: true, pose: 0 }, 1); if (ok) st.staff++; return ok; };
     const fan = (x, y, z, fx, fz) => { if (!CR) return false; const ok = crowdPut(CR, x, y, z, fx, fz, { col: CR.shirts[Math.floor(R() * CR.shirts.length)], pose: 6 }, 1); if (ok) st.fans++; return ok; };
     // vodna pregrada ~1,2 × 0,8 × 0,45 m, rdeča ali bela
-    const water = (g, x, z, rot, k) => { const c = k % 2 ? WHITE : RED, y = gy(x, z) - 0.04; box(g, x, y, z, 1.2, 0.5, 0.45, rot, c, lite(c, 1.06), true); box(g, x, y + 0.5, z, 1.0, 0.3, 0.3, rot, c, lite(c, 1.08), true); st.barriers++; };
+    const water = P11('voda', (g, x, z, rot, k) => { const c = k % 2 ? WHITE : RED, y = gy(x, z) - 0.04; box(g, x, y, z, 1.2, 0.5, 0.45, rot, c, lite(c, 1.06), true); box(g, x, y + 0.5, z, 1.0, 0.3, 0.3, rot, c, lite(c, 1.08), true); st.barriers++; });   // P11
     // prometni stožec 0,7 m, oranžen z belima pasovoma
-    const tcone = (g, x, z) => { const y = gy(x, z); box(g, x, y, z, 0.38, 0.04, 0.38, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.16, 0.7, 6, ORANGE, ORANGE, 0);
-      cyl(g, x, y + 0.36, z, 0.095, 0.08, 6, WHITE, WHITE, 0.078); cyl(g, x, y + 0.22, z, 0.122, 0.07, 6, WHITE, WHITE, 0.106); st.cones++; };
+    const tcone = P11('stozec_kul', (g, x, z) => { const y = gy(x, z); box(g, x, y, z, 0.38, 0.04, 0.38, 0, ORANGE, null, true); cone(g, x, y + 0.03, z, 0.16, 0.7, 6, ORANGE, ORANGE, 0);   // P11
+      cyl(g, x, y + 0.36, z, 0.095, 0.08, 6, WHITE, WHITE, 0.078); cyl(g, x, y + 0.22, z, 0.122, 0.07, 6, WHITE, WHITE, 0.106); st.cones++; });   // P11
     // bel nadstrešek 3 × 3 m na štirih nogah
-    const canopy = (p) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
+    const canopy = P11('sotor', (p) => { const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;   // P11
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
-      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, TENT, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.8, 4, TENT, lite(TENT, 1.05), p.rot + PI / 4); st.canopies++; };
+      box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, TENT, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.8, 4, TENT, lite(TENT, 1.05), p.rot + PI / 4); st.canopies++; });   // P11
     // rešilec: bel kombi z rdečim pasom in lučjo (brez besed in znakov)
     const ambulance = (p) => { const g = G(p.x, p.z), y = lowY(p, 2.6); parkedCar(g, p.x, y, p.z, p.rot, [0.95, 0.95, 0.94], 4, undefined, true);
       for (const sd of [-1, 1]) box(g, p.x - p.tz * sd * 0.955, y + 0.78, p.z + p.tx * sd * 0.955, 4.2, 0.16, 0.02, p.rot, RED, null, true);
       box(g, p.x + p.tx * 0.6, y + 2.02, p.z + p.tz * 0.6, 0.3, 0.1, 1.2, p.rot, RED, [0.95, 0.3, 0.26], true); st.vans++; };
     // začasna tribuna iz cevi: n vrst klopi (0,8 m globine, 0,4 m višine), dolžina len vzdolž ceste, prva vrsta 1,2 m nad tlemi; gledalcev malo
-    const stand = (p, len, rows) => { const g = G(p.x, p.z), y = lowY(p, 5) - 0.05, dep = rows * 0.8, Q = (u, v) => [p.x + p.tx * u + p.ox * v, p.z + p.tz * u + p.oz * v];
+    const stand = P11('trdno', (p, len, rows) => { const g = G(p.x, p.z), y = lowY(p, 5) - 0.05, dep = rows * 0.8, Q = (u, v) => [p.x + p.tx * u + p.ox * v, p.z + p.tz * u + p.oz * v];   // P11
       for (let r = 0; r < rows; r++) { const [x, z] = Q(0, (r + 0.5) * 0.8 - dep / 2), h = 1.2 + r * 0.4; box(g, x, y + h - 0.12, z, len, 0.12, 0.8, p.rot, STEEL, SEAT, true); }
       for (let u = -len / 2; u <= len / 2 + 0.01; u += len / Math.max(2, Math.round(len / 4))) { const [x0, z0] = Q(u, -dep / 2 + 0.05), [x1, z1] = Q(u, dep / 2 - 0.05);
         box(g, x0, y, z0, 0.08, 1.1, 0.08, p.rot, POLE, null, true); box(g, x1, y, z1, 0.08, 1.2 + rows * 0.4 + 1.0, 0.08, p.rot, POLE, null, true); }
       { const [x, z] = Q(0, dep / 2); box(g, x, y + 0.9, z, len, rows * 0.4 + 1.3, 0.05, p.rot, lite(STEEL, 1.15), null, true); }   // zadnja stena
       for (const sd of [-1, 1]) { const [x, z] = Q(sd * len / 2, 0); box(g, x, y + 0.9, z, 0.05, 0.5, dep, p.rot, lite(STEEL, 1.15), null, true); }
       let n = 0; for (let r = 1; r < rows; r += 2) for (let u = -len / 2 + 1; u < len / 2 - 1; u += 1.1) if (R() < 0.16 && n < 14) { const [x, z] = Q(u, (r + 0.5) * 0.8 - dep / 2); if (fan(x, y + 1.2 + r * 0.4, z, -p.ox, -p.oz)) n++; }
-      st.stands++; };
+      st.stands++; });   // P11
 
     /* ---- stranske ulice: ustje vsake kartirane ulice, ki pride do ograje, zaprto ~3 m za ograjo ---- */
     const mouths = [];

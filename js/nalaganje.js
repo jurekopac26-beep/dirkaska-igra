@@ -77,7 +77,7 @@ const Nalaganje = (() => {
           if (ok) { N.delo(ime, performance.now() - t0); pise(100); shrani(); }
           N = null; vidno = -1;
           const proc = () => { if (!N) zaslon.classList.remove('konec'); };
-          if (ok && !document.hidden) { requestAnimationFrame(() => setTimeout(proc, 0)); setTimeout(proc, 500); } else proc();
+          if (ok && !document.hidden) { requestAnimationFrame(() => setTimeout(proc, 0)); setTimeout(proc, 5000); } else proc();   // (5 s le, če sličice sploh ni, npr. zavihek v ozadju: na počasni napravi pride šele po pol sekunde in 100 % se prej ni videlo)
         }
       }
     } };

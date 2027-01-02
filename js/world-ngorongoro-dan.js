@@ -27,6 +27,7 @@
     const SAF = [[0.86, 0.82, 0.7], [0.9, 0.89, 0.85], [0.62, 0.6, 0.46]], TENTS = [[0.92, 0.92, 0.9], [0.2, 0.42, 0.7], [0.24, 0.5, 0.32]];
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const pick = (a) => a[Math.floor(R() * a.length)], G = (x, z) => scen.get(x, z);
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
       return { x, z, y: gy(x, z), rot: Math.atan2(q.tz, q.tx), tx: q.tx, tz: q.tz, ox: q.nx * side, oz: q.nz * side, s, side, ex }; };
     const hard = (x, z) => { for (const e of K.excl) { if (K.crSoft.has(e)) continue; const dx = x - e.x, dz = z - e.z; if (dx * dx + dz * dz < e.r * e.r) return true; } return false; };
@@ -51,35 +52,36 @@
     const tape = (sa, sb, side, ex) => {   // red-and-white tape at 0.9 m on wooden stakes every 3 m, each span in four red and white pieces
       let a = null;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex); if (near(p.x, p.z).dd < 0.4 || hard(p.x, p.z)) { a = null; continue; }
-        const g = G(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.1, 0.06, p.rot, WOOD, null, true); K.exclPush(p.x, p.z, 0.8);
+        P11.trak(() => { const g = G(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.1, 0.06, p.rot, WOOD, null, true); K.exclPush(p.x, p.z, 0.8);   // P11
         if (a) for (let k = 0; k < 4; k++) { const f0 = k / 4, f1 = (k + 1) / 4, L = (f) => [a.x + (p.x - a.x) * f, a.y + (p.y - a.y) * f + 0.86, a.z + (p.z - a.z) * f];
           const A = L(f0), Bq = L(f1); dq(g, A, Bq, [Bq[0], Bq[1] + 0.07, Bq[2]], [A[0], A[1] + 0.07, A[2]], k % 2 ? WHITE : RED, [p.ox, p.oz]); }
+        });   // P11
         a = p; n.tape++; }
     };
-    const drum = (p) => { const g = G(p.x, p.z), y = lowY(p, 0.3) - 0.02;   // a 200-litre drum painted in red and white bands
-      cyl(g, p.x, y, p.z, 0.29, 0.3, 8, RED, RED, 0.29); cyl(g, p.x, y + 0.3, p.z, 0.29, 0.29, 8, WHITE, WHITE, 0.29); cyl(g, p.x, y + 0.59, p.z, 0.29, 0.29, 8, RED, lite(RED, 1.1), 0.29); n.drums++; };
+    const drum = P11('sod_kul', (p) => { const g = G(p.x, p.z), y = lowY(p, 0.3) - 0.02;   // a 200-litre drum painted in red and white bands   // P11
+      cyl(g, p.x, y, p.z, 0.29, 0.3, 8, RED, RED, 0.29); cyl(g, p.x, y + 0.3, p.z, 0.29, 0.29, 8, WHITE, WHITE, 0.29); cyl(g, p.x, y + 0.59, p.z, 0.29, 0.29, 8, RED, lite(RED, 1.1), 0.29); n.drums++; });   // P11
     const stones = (sa, sb, side, ex) => { for (let s = sa; s <= sb; s += 1.6) { const p = pt(s, side, ex + (R() - 0.5) * 0.15); if (near(p.x, p.z).dd < 0.3 || hard(p.x, p.z)) continue;   // whitewashed stones
       box(G(p.x, p.z), p.x, p.y - 0.08, p.z, 0.34 + R() * 0.12, 0.26 + R() * 0.08, 0.28 + R() * 0.1, p.rot + (R() - 0.5) * 0.6, STONE, lite(STONE, 1.04), true); n.stones++; } };
-    const trafficCone = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); };
-    const canopy = (p, col) => {   // 3 m x 3 m canopy in one colour on four legs
+    const trafficCone = P11('stozec_kul', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y, p.z, 0.36, 0.04, 0.36, p.rot, ORANGE, null, true); cone(g, p.x, p.y + 0.03, p.z, 0.15, 0.68, 6, ORANGE, ORANGE, 0); cyl(g, p.x, p.y + 0.3, p.z, 0.1, 0.13, 6, WHITE, WHITE, 0.075); });   // P11
+    const canopy = P11('sotor', (p, col) => {   // 3 m x 3 m canopy in one colour on four legs   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.5) - 0.03;
       for (const [u, v] of [[-1.45, -1.45], [1.45, -1.45], [1.45, 1.45], [-1.45, 1.45]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.06, 2.15 + p.y - y, 0.06, p.rot, POLE, null, true);
       box(g, p.x, p.y + 2.08, p.z, 3.06, 0.28, 3.06, p.rot, col, null, true); cone(g, p.x, p.y + 2.36, p.z, 2.16, 0.7, 4, col, lite(col, 1.1), p.rot + PI / 4); n.canopies++;
-    };
-    const table = (p) => { const g = G(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + p.tx * d, p.y - 0.02, p.z + p.tz * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); };
+    });   // P11
+    const table = P11('miza_zl', (p) => { const g = G(p.x, p.z); box(g, p.x, p.y + 0.72, p.z, 1.8, 0.05, 0.75, p.rot, WHITE, null, true); for (const d of [-0.8, 0.8]) box(g, p.x + p.tx * d, p.y - 0.02, p.z + p.tz * d, 0.05, 0.74, 0.6, p.rot, STEEL, null, true); });   // P11
     const vehicle = (p, rot) => { safari(G(p.x, p.z), p.x, lowY(p, 2) + 0.02, p.z, rot, pick(SAF)); n.vehicles++; };
     const rescue = (p, rot) => { const y = lowY(p, 1.2) + 0.02, g = G(p.x, p.z);   // white van, a red band, a light bar
       parkedCar(g, p.x, y, p.z, rot, [0.92, 0.92, 0.9], 4, undefined, true); box(g, p.x, y + 0.8, p.z, 4.62, 0.18, 1.94, rot, RED, null, true); box(g, p.x, y + 1.86, p.z, 0.22, 0.12, 1.2, rot, RED, [0.3, 0.45, 0.9], true); n.vehicles++; };
-    const toilet = (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox), col = [0.28, 0.5, 0.66];
-      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); };
-    const tank = (p) => { const g = G(p.x, p.z), y = lowY(p, 1) - 0.02;   // a water tank on a low stand (the crater has no water for the people)
-      box(g, p.x, y, p.z, 1.3, 0.5, 1.3, p.rot, DARK, null, true); cyl(g, p.x, y + 0.5, p.z, 0.75, 1.5, 8, [0.18, 0.3, 0.5], [0.22, 0.36, 0.58], 0.75); };
-    const scaffold = (p) => {   // a 2.5 m camera stand with its operator
+    const toilet = P11('wc_kul', (p) => { const g = G(p.x, p.z), y = lowY(p, 0.6) - 0.03, r = Math.atan2(-p.oz, -p.ox), col = [0.28, 0.5, 0.66];   // P11
+      box(g, p.x, y, p.z, 1.15, 2.2 + p.y - y, 1.15, r, col, null, true); box(g, p.x, p.y + 2.2, p.z, 1.26, 0.1, 1.26, r, WHITE, null, true); });   // P11
+    const tank = P11('trdno', (p) => { const g = G(p.x, p.z), y = lowY(p, 1) - 0.02;   // a water tank on a low stand (the crater has no water for the people)   // P11
+      box(g, p.x, y, p.z, 1.3, 0.5, 1.3, p.rot, DARK, null, true); cyl(g, p.x, y + 0.5, p.z, 0.75, 1.5, 8, [0.18, 0.3, 0.5], [0.22, 0.36, 0.58], 0.75); });   // P11
+    const scaffold = P11('trdno', (p) => {   // a 2.5 m camera stand with its operator   // P11
       const g = G(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot), y = lowY(p, 1.1) - 0.05, H = 2.5 + p.y - y;
       for (const [u, v] of [[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]]) box(g, p.x + u * c - v * s, y, p.z + u * s + v * c, 0.07, H + 1, 0.07, p.rot, STEEL, null, true);
       box(g, p.x, y + H, p.z, 2, 0.1, 2, p.rot, [0.56, 0.47, 0.34], null, true); box(g, p.x - p.ox * 0.5, y + H + 1.2, p.z - p.oz * 0.5, 0.3, 0.26, 0.55, Math.atan2(-p.oz, -p.ox) + PI / 2, [0.3, 0.31, 0.34], null, true);
       crowdPut(CR, p.x + p.ox * 0.2, y + H + 0.1, p.z + p.oz * 0.2, -p.ox, -p.oz, { col: [0.3, 0.4, 0.6], staff: true, pose: 0 }, 1);
-    };
+    });   // P11
     const group = (sa, sb, side, ex, k) => {   // a few people behind the tape (a family, some guides)
       for (let j = 0; j < k; j++) { const p = pt(sa + (sb - sa) * (j + 0.5) / k + (R() - 0.5), side, ex + 0.8 + R() * 1.2); if (!free(p, 0.4, 2, 1.2)) continue;
         if (man(p.x, p.z, -p.ox, -p.oz, pick(K.fans), R() < 0.2 ? 3 : 0)) { n.people++; K.exclPush(p.x, p.z, 0.8); } } };

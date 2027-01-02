@@ -41,8 +41,9 @@ try {
       if (r.b.kit) T.check(`${nm}: its right side of the tail is out, the left one not`, r.b.tail === '01', s);
       else T.check(`${nm}: the opening dark and matte; the tail's right part dark, the left lit`, r.b.matte[1] === '1' && r.b.mats === 2 && r.b.groups.length === 2 && r.b.z[0] < -0.05 && r.b.z[1] > 0.05, s);
       T.check(`${nm}: front left struck: the windscreen and the left head lamp too`, r.d.br === '1001' && r.d.win[0] === '1', s);
+      // (the openings are laid anew over the lamps as the second blow left them: the tail one's count may differ by a few triangles)
       T.check(`${nm}: the smashed lamp an opening with broken glass, only there: the tail one, then the head one too (an old body's lens gone)`, r.a.hole.join() === '0,0,0,0' && r.b.on && !r.b.nan && r.b.hole[3] > 30 && r.b.hole[0] + r.b.hole[1] + r.b.hole[2] === 0
-        && !r.d.nan && r.d.hole[0] > 30 && r.d.hole[3] === r.b.hole[3] && r.d.hole[1] + r.d.hole[2] === 0 && (r.d.kit || (r.b.lens === r.a.lens && r.d.lens[0] === '0' && r.d.lens[1] === r.a.lens[1])), s);
+        && !r.d.nan && r.d.hole[0] > 30 && Math.abs(r.d.hole[3] - r.b.hole[3]) <= 12 && r.d.hole[1] + r.d.hole[2] === 0 && (r.d.kit || (r.b.lens === r.a.lens && r.d.lens[0] === '0' && r.d.lens[1] === r.a.lens[1])), s);
       T.check(`${nm}: repaired: no opening left, the lenses as before`, r.e.hole.join() === '0,0,0,0' && r.e.on === undefined && r.e.lens === r.a.lens, s);
       T.check(`${nm}: repaired: every lamp and pane back`, r.e.br === '0000' && r.e.win === '0000' && (r.e.kit ? r.e.tail === '00' : r.e.mats === 1 && r.e.matte === '00'), s);
     }

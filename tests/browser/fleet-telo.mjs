@@ -112,6 +112,9 @@ try {
     (overB.length ? overB : K1.filter(k => k.look)).slice(0, 6).map(k => `${k.id} ${k.tris.outer}/${k.budget.outer} ${k.tris.inner}/${k.budget.inner}`).join(', '));
   const noR = K1.filter(k => k.noRange.length);
   T.check('every part of the vehicle\'s table has geometry of its own (a non-empty range; the wheels are their own meshes, a trailer\'s parts its look\'s)', !noR.length, noR.map(k => k.id + ': ' + k.noRange.join(' ')).slice(0, 4).join(' | '));
+  // (a rival's twin rear tyres, wheels.dual: with each of the garage's rims too, as Core.dressField fits them to a field; + 16: the compound's band, drawn in a race)
+  const twin = await page.evaluate((ids) => ids.filter(id => ((Core.MODELS.find(m => m.id === id).def.look || {}).wheels || {}).dual).map(id => { let lo = 0; for (let n = 1; n <= 16; n++) lo = Math.max(lo, ...Render.kitInfo(id, { platisca: n }).wheels.lo); return [id, lo + 16]; }), kits.map(m => m.id));
+  for (const [id, lo] of twin) K1.find(k => k.id === id).lo.push(lo);
   const wBad = K1.filter(k => k.hi.some(t => t > 400) || k.lo.some(t => t > 160));
   T.check('the wheels\' detail: the player\'s and the showroom\'s <= 400 triangles, a rival\'s <= 160', !wBad.length, (wBad.length ? wBad : K1.filter(k => k.look)).slice(0, 6).map(k => `${k.id} ${k.hi.join('/')} | ${k.lo.join('/')}`).join(', '));
   // (Nastavitve · Detajli avtov: Visoki, a computer's: a look with small details (look.hi) built again for the player and the showroom)

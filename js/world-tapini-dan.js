@@ -25,6 +25,7 @@
     const CHAIR = [0.92, 0.92, 0.9], UTES = [[0.92, 0.92, 0.9], [0.78, 0.8, 0.82], [0.86, 0.82, 0.72]];   // light paint only
     const lite = (c, k) => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)];
     const gy = World.ext.tapini && World.ext.tapini.tla || vrGround, dd = (x, z) => vrNear(x, z).dd;   // (the ground as drawn: the bank over the terrain)
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
 
     // a point 'ex' beyond the barrier line on 'side' at s: position, ground, the road's direction (rot) and the outward unit vector (ox, oz)
     const pt = (s, side, ex) => { const q = crAt(clamp(s, 2, sMax)), o = side * ((side > 0 ? q.br : q.bl) + ex), x = q.px + q.nx * o, z = q.pz + q.nz * o;
@@ -48,15 +49,16 @@
     const tape = (sa, sb, side, ex) => {
       let a = null, k = 0;
       for (let s = sa; s <= sb + 0.01; s += 3) { const p = pt(s, side, ex + (R() - 0.5) * 0.15); if (dd(p.x, p.z) < 0.3 || hard(p.x, p.z)) { a = null; continue; }
-        const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.35, 0.06, p.rot + R(), STAKE, null, true); st.stakes++;
+        P11.trak(() => { const g = scen.get(p.x, p.z); box(g, p.x, p.y - 0.15, p.z, 0.06, 1.35, 0.06, p.rot + R(), STAKE, null, true); st.stakes++;   // P11
         if (a) for (let j = 0; j < 3; j++) { const u0 = j / 3, u1 = (j + 1) / 3, L = (u, h) => [a.x + (p.x - a.x) * u, a.y + (p.y - a.y) * u + h, a.z + (p.z - a.z) * u];
           dq(g, L(u0, 0.86), L(u1, 0.86 - 0.03 * Math.sin(PI * u1)), L(u1, 0.93 - 0.03 * Math.sin(PI * u1)), L(u0, 0.93), (k++ % 2) ? WHITE : RED, [p.ox, p.oz]); }
+        });   // P11
         a = p; }
     };
     // a felled log rolled to the side of the road, lying along it (25-40 cm thick), its sawn ends lighter
-    const log = (p, len) => { const g = scen.get(p.x, p.z), t = 0.25 + R() * 0.15, r = p.rot + (R() - 0.5) * 0.4; box(g, p.x, lowY(p, len / 2) - t * 0.25, p.z, len, t, t, r, BARK, lite(BARK, 1.1), true);
-      const c = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) box(g, p.x + c * e * (len / 2 + 0.005), lowY(p, len / 2) - t * 0.2, p.z + s * e * (len / 2 + 0.005), 0.01, t * 0.9, t * 0.9, r, CUT, null, true); };
-    const boulder = (p) => { const sz = 0.5 + R() * 0.5; rock(scen.get(p.x, p.z), p.x, lowY(p, sz) + sz * 0.2, p.z, sz * 1.2, sz, sz, R() * PI * 2, lite(ROCK, 0.9 + R() * 0.2), R, 0.25); };
+    const log = P11('trdno', (p, len) => { const g = scen.get(p.x, p.z), t = 0.25 + R() * 0.15, r = p.rot + (R() - 0.5) * 0.4; box(g, p.x, lowY(p, len / 2) - t * 0.25, p.z, len, t, t, r, BARK, lite(BARK, 1.1), true);   // P11
+      const c = Math.cos(r), s = Math.sin(r); for (const e of [-1, 1]) box(g, p.x + c * e * (len / 2 + 0.005), lowY(p, len / 2) - t * 0.2, p.z + s * e * (len / 2 + 0.005), 0.01, t * 0.9, t * 0.9, r, CUT, null, true); });   // P11
+    const boulder = P11('trdno', (p) => { const sz = 0.5 + R() * 0.5; rock(scen.get(p.x, p.z), p.x, lowY(p, sz) + sz * 0.2, p.z, sz * 1.2, sz, sz, R() * PI * 2, lite(ROCK, 0.9 + R() * 0.2), R, 0.25); });   // P11
     // a 3 m x 3 m shelter on four timber poles: palm thatch on a low gable (A) or a blue tarp pulled flat (B)
     const shelter = (p) => { st.shelters++; const g = scen.get(p.x, p.z), c = Math.cos(p.rot), s = Math.sin(p.rot);   // (each pole from under its own ground)
       for (const [u, v] of [[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-1.4, 1.4]]) { const x = p.x + u * c - v * s, z = p.z + u * s + v * c, y = Math.min(p.y, gy(x, z)) - 0.15; cyl(g, x, y, z, 0.07, 2.25 + p.y - y, 5, STAKE, STAKE); }
@@ -68,7 +70,7 @@
         const f = (0.96 + Q() * 0.16) * (k === RED - 1 ? 0.88 : 1), G = THATCH, hi = lite(G, f * 0.62), lo = lite(G, f * 1.12), q = (u, t, y) => P(u, 0.9 * t + y, e * 1.85 * (1 - t));
         const a = q(u0, t0, up + 0.05), b = q((u0 + u1) / 2, t0 - m, up + 0.06), d = q(u1, t0 + m * Q(), up + 0.05), x = q(u1, t1, up), y = q(u0, t1, up); g.triO(y, a, b, hi, inn, lo, lo); g.triO(y, b, x, hi, inn, lo, hi); g.triO(x, b, d, hi, inn, lo, lo); }
       for (let j = 0; j < 8; j++) box(g, ...P(-1.68 + j * 0.48, 0.9, 0), 0.5, 0.09, 0.34 + Q() * 0.14, p.rot, lite(THATCH, 0.5 + Q() * 0.25), null, false); };
-    const chair = (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.44, 0.45, 0.44, p.rot, CHAIR, null, true); box(g, p.x - p.ox * 0.2, p.y + 0.45, p.z - p.oz * 0.2, 0.42, 0.42, 0.05, p.rot + PI / 2, CHAIR, null, true); };
+    const chair = P11('stol_kul', (p) => { const g = scen.get(p.x, p.z); box(g, p.x, p.y, p.z, 0.44, 0.45, 0.44, p.rot, CHAIR, null, true); box(g, p.x - p.ox * 0.2, p.y + 0.45, p.z - p.oz * 0.2, 0.42, 0.42, 0.05, p.rot + PI / 2, CHAIR, null, true); });   // P11
     const man = (x, z, fx, fz, col, pose) => dd(x, z) >= 0.5 && crowdPut(CR, x, gy(x, z), z, fx, fz, col ? { col, staff: true, pose } : { staff: true, pose }, 1) && ++st.people;
     const marshal = (p) => man(p.x, p.z, -p.ox, -p.oz, tarp ? HIV : BLUE, 0);
     const fan = (p) => man(p.x, p.z, -p.ox, -p.oz, null, R() < 0.4 ? 6 : R() < 0.5 ? 0 : 4);

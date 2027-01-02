@@ -17,6 +17,7 @@
 
   const build = (ctx) => {
     const { scen, excluded, exclPush, CR } = ctx, gy = API.nrGround, near = API.nrNear, slope = API.nrSlope;
+    const P11 = API.p11(scen, gy);   // P11: what one call of a wrapped helper draws is one thing a car can knock away (js/trki/predmeti.js, World.p11)
     if (!T || !T.def || T.def.id !== 'bathurst' || !gy || !near) return null;
     const q = typeof window !== 'undefined' ? (window.BT_DAN_MOZ || new URLSearchParams(window.location.search).get('btdan') || '') : '', MOZ = /^[ABC]$/.test(q) ? q : 'A';   // (?btdan=B: tools/shot.mjs --q)
     const def = T.def, L = T.len, ds = T.ds, PI = Math.PI, st = { moz: MOZ, marshals: 0, trucks: [], cam: 0, screen: 0 }, dOf = (q) => Math.round((((q.s - T.startS) % L) + L) % L);   // (st: where each went, metres after the start)
@@ -71,12 +72,12 @@
 
     /* ---- the overhead cable camera: a lattice mast outside the last corner and one outside Turn 1, the cable between them (~25 m up,
        sagging), the camera's carriage a third of the way along ---- */
-    const mast = (p, H) => {
+    const mast = P11('trdno', (p, H) => {   // P11
       const g = scen.get(p.x, p.z), y = lowY(p, 1.2) - 0.2, c = Math.cos(p.rot), sn = Math.sin(p.rot), Hh = H + p.y - y;
       for (const [u, v] of [[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]]) box(g, p.x + u * c - v * sn, y, p.z + u * sn + v * c, 0.14, Hh, 0.14, p.rot, STEEL, null, true);
       for (let h = 2.5; h < Hh; h += 2.5) for (const [u, v, w, dd] of [[0, -0.7, 1.5, 0.07], [0, 0.7, 1.5, 0.07], [0.7, 0, 0.07, 1.5], [-0.7, 0, 0.07, 1.5]]) box(g, p.x + u * c - v * sn, y + h, p.z + u * sn + v * c, w, 0.07, dd, p.rot, STEEL, null, true);
       box(g, p.x, y + Hh, p.z, 1.8, 0.5, 1.8, p.rot, GREY, null, true); keep(p, 4);
-    };
+    });   // P11
     if (MOZ === 'A') {
       const t0 = (def.turns || [])[0], t1 = (def.turns || [])[17];
       if (t0 && t1) {

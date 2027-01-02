@@ -107,7 +107,7 @@ let click = null;
   await clicks(C, 1280, 800, 14, click); await clicks(C, 1920, 1080, 18, click);
 
   // 7. Too low or too narrow for the whole menu.
-  for (const [w, h, el, fits] of [[800, 600, 'hauba'], [900, 561, 'krilo'], [844, 600, 'ogledala'], [800, 650, 'auspuh', 1], [740, 700, 'aero', 1], [1366, 633, 'nalepke']]) { await size(w, h);
+  for (const [w, h, el, fits] of [[800, 600, 'hauba'], [900, 561, 'krilo'], [844, 600, 'ogledala'], [800, 650, 'auspuh', 1], [740, 700, 'spojler_spredaj', 1], [1366, 633, 'nalepke']]) { await size(w, h);
     const R = await page.evaluate(async () => { const K = GarageKlik, root = K.M.root, bad = []; let n = 0; K.M.meni(); await __still(); const parts = K.M.moji().map(g => g[2]);
       // (where they are laid out: the panel still fades in when a part is opened by itself)
       const look = (e) => { const box = (s) => root.querySelector(s).getBoundingClientRect(), L = box('.gk-list'), over = Math.round(Math.max(...['.gk-sk', '.gk-glava', '.gk-cip', '.gk-moz', '.gk-vec'].map(box).filter(b => b.height).map(b => Math.max(L.top - b.top, b.bottom - L.bottom))));

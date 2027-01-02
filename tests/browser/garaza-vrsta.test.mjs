@@ -23,7 +23,7 @@ try {
   const open = async () => { await page.goto(srv.base + '/garaza.html'); await page.waitForFunction(() => window.__garage && Garage3D.ready && document.getElementById('g-load').classList.contains('done'), null, { timeout: 180000, polling: 200 });
     // (the page's own clock stopped: stepped below; the pictures' drawing waits, the buttons must be full without it)
     await page.evaluate(() => { __garage.hold = true; window.pics = () => ['g-prev', 'g-next'].map((b, k) => { const R = __garage.row(), id = R[(R.indexOf(__garage.S.car) + (k ? 1 : -1) + R.length) % R.length], m = document.querySelector('#' + b + ' .th img'), t = __garage.thumbs()[id], own = t && t[__garage.S.cars[id].color];
-      return !m || !m.complete || m.naturalWidth < 160 ? 'empty' : own && m.src === own ? 'own' : m.src.endsWith('/assets/garaza/avti/' + id + '.webp') ? 'ready' : 'other'; }); }); };
+      return !m || !m.complete || m.naturalWidth < 160 ? 'empty' : own && m.src === own ? 'own' : m.src.includes('/assets/garaza/avti/' + id + '.webp') ? 'ready' : 'other'; }); }); };
   const st = () => page.evaluate(() => ({ car: __garage.S.car, on: [...document.querySelectorAll('#g-vrsta button')].map(b => b.getAttribute('aria-pressed')).join() }));
   const box = () => page.evaluate(() => [...document.querySelectorAll('#g-vrsta button')].map(b => { const q = b.getBoundingClientRect(), e = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return { w: q.width, h: q.height, top: b.contains(e), in: q.right <= innerWidth && q.top >= document.querySelector('.g-cr').getBoundingClientRect().bottom, name: b.getAttribute('aria-label') }; }));
   const good = (l) => l.length === 2 && l.every(b => b.w >= 44 && b.h >= 44 && b.top && b.in);

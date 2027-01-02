@@ -154,12 +154,12 @@
  "world": {
   "silkeborg": {
    "meshes": 439,
-   "verts": 432307,
+   "verts": 433039,
    "instances": 5598,
-   "props": 53,
+   "props": 117,
    "crowd": 57,
-   "world": "d5755418",
-   "propsHash": "d61a2a40",
+   "world": "f22a35cc",
+   "propsHash": "e1ca9204",
    "floor": "b257d9ee/4536",
    "groups": {
     "-:MeshLambertMaterial": "2fb72d93",
@@ -187,8 +187,8 @@
     "podrast-tla:MeshLambertMaterial": "58026d97",
     "zaslon-okvir:MeshLambertMaterial": "6c30ee84",
     "zaslon-slika:MeshBasicMaterial": "286334af",
-    "parkirani-blizu:MeshPhongMaterial": "c73230d3",
-    "parkirani-dalec:MeshPhongMaterial": "93269dcd"
+    "parkirani-blizu:MeshPhongMaterial": "9bb1f5ab",
+    "parkirani-dalec:MeshPhongMaterial": "8610276e"
    }
   }
  }

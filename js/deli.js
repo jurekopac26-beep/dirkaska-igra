@@ -45,13 +45,14 @@ var DELI = (function () {
   // lok: the bow's legs (3, 4) no further out than this |z| (a top that rounds off to its sides before w: their feet on it, not over it),
   // legs: a wing's legs no further in than this |z| (a top in two halves, a prototype's pontoon tails: 16 on two legs then, no fin in the middle) }
   function krilo(K, n, m, M) {
+    if (m.v && DELI.krila && DELI.krila[m.v]) return DELI.krila[m.v](K, n, m, M);   // (an off-roader's roof, a pick-up's bed: js/deli/spojlerji.js)
     const P = K.paint, X0 = m.x, W = m.w, k = m.s || 1, kz = W / 0.565, X = (a) => X0 + a * k, Yo = (b) => Y0 + b * k;   // (k: sizes along and up, kz: across)
     const TOP = m.top, at = (q, z) => q.length > 2 ? q[2] + q[3] * Math.min(1, Math.max(0, (q[1] - Math.abs(z || 0)) / (q[1] * 0.62))) : q[1];   // ([x, wt, yt, cr]: crowned across as a loft's section)
     const RY = (x, z) => { if (!TOP) return K.topY(x, z || 0); if (x <= TOP[0][0]) return at(TOP[0], z); for (let i = 1; i < TOP.length; i++) if (x <= TOP[i][0]) { const a = TOP[i - 1], b = TOP[i], ya = at(a, z); return ya + (at(b, z) - ya) * (x - a[0]) / (b[0] - a[0]); } return at(TOP[TOP.length - 1], z); };
     const Y0 = RY(X(0.04), 0);
     // (a lid with a ducktail fitted on the same panel, its lip across where the legs would stand, a short lid's: the wing's legs, necks and
     // fin stand behind the lip, XF: no foot further forward than its rear edge; the lip as it is alone, both on the car)
-    const lm = M && M.def && M.def.mounts && M.def.mounts.prtljaznik, lipX = lm && !lm.face && lm.part === m.part && [2, 6, 8, 10, 14, 16].includes(K.fitted && K.fitted.prtljaznik) ? lm.x[0] + (lm.x[1] - lm.x[0]) * 0.97 - 0.075 : null;
+    const lm = M && M.def && M.def.mounts && M.def.mounts.prtljaznik, lipX = lm && lm.x && !lm.face && lm.part === m.part && [2, 6, 8, 10, 14, 16].includes(K.fitted && K.fitted.prtljaznik) ? lm.x[0] + (lm.x[1] - lm.x[0]) * 0.97 - 0.075 : null;
     const XF = (a) => lipX != null && lipX > X(0.12) && lipX < X(a) ? lipX : X(a);
     // an inverted airfoil (downforce): its leading edge (xl, yl), the chord c back (towards -x), its trailing edge a degrees up, t thick
     const foil = (xl, yl, c, a, t) => { const ca = Math.cos(rad(a)), sa = Math.sin(rad(a)), at = (s, nn) => [xl - ca * c * s + sa * nn * t, yl + sa * c * s + ca * nn * t];
@@ -75,7 +76,7 @@ var DELI = (function () {
     switch (n) {
       // ---- SPOJLERJI: on the roof's rear edge ----
       case 1: case 2: {   // rob na pokrovu (a slim lip), račji rep (a ducktail, kicked up, with the high brake lamp)
-        const big = n === 2, xf = X(big ? 0.2 : 0.12), xt = X(big ? -0.18 : -0.085), kick = (big ? 0.085 : 0.032) * k;
+        const big = n === 2, xf = X(big ? 0.2 : 0.12), xt = X(big ? -0.18 : -0.085), kick = (big ? 0.07 : 0.032) * k;
         const prof = (z, q) => { const y = (x) => RY(Math.max(x, X0), z);
           return [[xf, y(xf) + 0.003], [xf - (xf - xt) * 0.45, y(xf - (xf - xt) * 0.45) + 0.012 * k * q], [xt + 0.03 * k, y(X0) + kick * 0.72 * q], [xt, y(X0) + kick * q],
             [xt - 0.006 * k, y(X0) + kick * q - 0.022 * k], [X(-0.025), y(X0) - 0.012 * k], [X(0.05), y(X(0.05)) - 0.008 * k]].map(([x, yy]) => [x, yy, z]); };
@@ -85,7 +86,7 @@ var DELI = (function () {
         if (big) K.rect(xt - 0.007 * k, RY(X0, 0.3 * kz) + kick - 0.012 * k, 0, 0.32 * kz, 0.014 * k, K.rgb(0xb0100c), { dir: '-x' });
         break; }
       case 3: case 4: {   // lok: a bow-shaped blade over the roof's edge on two swept legs (karbonski: in carbon, a red line on its legs)
-        const col = n === 4 ? CF : P, zl = Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(0.07), f = foil(X(0.03), yb, 0.2 * k, 7, 0.026 * k);
+        const col = n === 4 ? CF : P, zl = Math.min(W - 0.03 * kz, m.lok || Infinity), yb = Yo(n === 4 ? 0.115 : 0.085), f = foil(X(0.03), yb, (n === 4 ? 0.24 : 0.2) * k, 7, 0.026 * k);
         wing(f, zl, col, { arch: 0.035 * k });
         for (const sd of [-1, 1]) { const z = sd * zl;
           plate([[XF(0.26), RY(XF(0.24), z) - 0.004], [X(0.02), RY(X(0.02), z) - 0.004], [X(-0.17), yb - 0.035 * k], [X(-0.19), yb + 0.03 * k], [X(0.02), yb + 0.03 * k]], z, col, 0.02 * k);
@@ -93,33 +94,33 @@ var DELI = (function () {
         break; }
       // ---- KRILA: a wing on two pylons ----
       case 5: case 6: {   // kratko krilo (nastavljivo: black, with endplates, the angle's holes and a gurney)
-        const adj = n === 6, col = adj ? DK : P, span = (adj ? 0.43 : 0.4) * kz, f = foil(X(0.07), Yo(0.1), 0.2 * k, adj ? 9 : 6, 0.026 * k);
+        const adj = n === 6, col = adj ? DK : P, span = (adj ? 0.52 : 0.48) * kz, h = adj ? 0.165 : 0.14, f = foil(X(0.07), Yo(h), (adj ? 0.22 : 0.2) * k, adj ? 9 : 6, 0.026 * k);
         wing(f, span, col, adj ? {} : { tip: 0.03 * kz, tipK: 0.7 });
         for (const sd of [-1, 1]) pylon(sd * ZL(0.25 * kz), XF(0.22), X(0.07), X(0.05), X(-0.07), f, adj ? AL2 : DK);
         if (adj) { gurney(f, span, RED);
-          for (const sd of [-1, 1]) { plate([[X(0.09), Yo(0.055)], [X(-0.16), Yo(0.075)], [X(-0.16), Yo(0.17)], [X(0.07), Yo(0.14)]], sd * (span + 0.006 * k), DK, 0.008 * k);
-            for (let i = 0; i < 4; i++) K.rect(X(-0.02 - i * 0.03), Yo(0.155 - i * 0.004), sd * (span + 0.0105 * k), 0.012 * k, 0.012 * k, AL, { dir: side(sd) }); } }
+          for (const sd of [-1, 1]) { plate([[X(0.09), Yo(h - 0.05)], [X(-0.18), Yo(h - 0.03)], [X(-0.18), Yo(h + 0.08)], [X(0.07), Yo(h + 0.045)]], sd * (span + 0.006 * k), DK, 0.008 * k);
+            for (let i = 0; i < 4; i++) K.rect(X(-0.02 - i * 0.03), Yo(h + 0.055 - i * 0.004), sd * (span + 0.0105 * k), 0.012 * k, 0.012 * k, AL, { dir: side(sd) }); } }
         break; }
       case 7: case 8: {   // nizko krilo (aluminijasto): the roof's width, low, small endplates
-        const al = n === 8, col = al ? AL : P, span = W - 0.01 * kz, f = foil(X(0.085), Yo(0.07), 0.22 * k, 6, 0.026 * k);
+        const al = n === 8, col = al ? AL : P, span = W - 0.01 * kz, f = foil(X(0.085), Yo(al ? 0.205 : 0.185), (al ? 0.25 : 0.23) * k, al ? 9 : 6, 0.028 * k), lo = (al ? 0.06 : 0.04) * k;
         wing(f, span, col);
         for (const sd of [-1, 1]) { pylon(sd * Math.min(0.44 * kz, W - 0.12 * kz), XF(0.24), X(0.1), X(0.07), X(-0.08), f, al ? DK : K.shade(P, 0.5));
-          plate([[f[0][0] + 0.02 * k, f[0][1] - 0.03 * k], [f[4][0] - 0.02 * k, f[4][1] - 0.035 * k], [f[4][0] - 0.02 * k, f[4][1] + 0.035 * k], [f[0][0], f[0][1] + 0.03 * k]], sd * (span + 0.006 * k), al ? AL2 : col, 0.009 * k); }
+          plate([[f[0][0] + 0.02 * k, f[0][1] - lo], [f[4][0] - 0.02 * k, f[4][1] - lo - 0.005 * k], [f[4][0] - 0.02 * k, f[4][1] + lo], [f[0][0], f[0][1] + lo]], sd * (span + 0.006 * k), al ? AL2 : col, 0.009 * k); }
         break; }
       // ---- KARBONSKA ----
       case 9: case 10: case 12: {   // karbonsko krilo, GT krilo, GT široko (wider than the roof)
-        const gt = n !== 9, wide = n === 12, span = wide ? Math.min(W + 0.135 * kz, m.max || 9) : W, c = (gt ? 0.29 : 0.24) * k, h = (gt ? (wide ? 0.21 : 0.19) : 0.14) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
+        const gt = n !== 9, wide = n === 12, span = wide ? Math.min(W + 0.135 * kz, m.max || 9) : W, c = (gt ? (wide ? 0.32 : 0.29) : 0.26) * k, h = (gt ? (wide ? 0.295 : 0.25) : 0.225) * k, f = foil(X(0.11), Y0 + h, c, gt ? 9 : 7, 0.03 * k);
         wing(f, span, CF);
         if (gt) gurney(f, span, wide ? RED : CF);
         const zp = ZL((wide ? 0.3 : 0.28) * kz);   // (the pylons clear of KOLIBRI's aerial, z 0.36)
         for (const sd of [-1, 1]) { pylon(sd * zp, XF(0.28), X(0.1), X(0.1), X(gt ? -0.1 : -0.07), f, gt ? AL : CF2, 0.016 * k);
-          const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (gt ? 0.1 : 0.06) * k;
+          const e0 = f[0][0] + 0.03 * k, e1 = f[4][0] - 0.035 * k, lo = (gt ? (wide ? 0.13 : 0.1) : 0.07) * k;
           plate(gt ? [[e0, f[0][1] - lo], [e1 + 0.02 * k, f[4][1] - lo - 0.03 * k], [e1, f[4][1] + 0.06 * k], [e0 - 0.02 * k, f[0][1] + 0.05 * k]]
             : [[e0, f[0][1] - lo], [e1, f[4][1] - lo], [e1, f[4][1] + 0.04 * k], [e0 + 0.03 * k, f[0][1] + 0.035 * k]], sd * (span + 0.006 * k), wide ? CF2 : CF, 0.01 * k);
           if (wide) K.rect(e1 - 0.004 * k, f[4][1], sd * (span + 0.0115 * k), 0.008 * k, 0.1 * k, RED, { dir: side(sd) }); }
         break; }
       case 11: {   // GT, labodji vrat: the wing hung from swan necks over it
-        const span = W, f = foil(X(0.11), Yo(0.16), 0.29 * k, 9, 0.03 * k), top = f[2][1];
+        const span = W, f = foil(X(0.11), Yo(0.27), 0.305 * k, 9, 0.03 * k), top = f[2][1];
         wing(f, span, CF); gurney(f, span, CF);
         for (const sd of [-1, 1]) { const z = sd * ZL(0.27 * kz), dn = X(0.32) - XF(0.32), ya = RY(X(0.32) - dn, z), yb = RY(X(0.2) - dn, z), th = 0.014 * k;   // (dn: the necks' feet back behind a lid's lip)
           K.endplate(chamf([[X(0.32) - dn, ya - 0.006 * k], [X(0.2) - dn, yb - 0.006 * k], [X(0.115), top + 0.085 * k], [X(0.17), top + 0.11 * k]], 0.01 * k), z, th, AL);   // (the neck rising in front of the wing)
@@ -131,16 +132,16 @@ var DELI = (function () {
         break; }
       // ---- DIRKALNA: two elements ----
       case 13: case 14: case 15: case 16: {   // dvojno (nastavljivo: its flap steeper, red endplates), dirkalno s ploščama, prototipno (on a fin)
-        const proto = n === 16, span = proto ? Math.min(W + 0.095 * kz, m.max || 9) : W, h = (n === 13 ? 0.15 : n === 14 ? 0.17 : n === 15 ? 0.2 : 0.25) * k, col = n === 13 ? P : CF;
-        const f = foil(X(0.1), Y0 + h, (n >= 15 ? 0.27 : 0.23) * k, 7, 0.028 * k), te = f[4];
-        const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, (n >= 15 ? 0.14 : 0.12) * k, n === 13 ? 24 : n === 14 ? 34 : 30, 0.02 * k), te2 = g2[4];
+        const proto = n === 16, span = proto ? Math.min(W + 0.095 * kz, m.max || 9) : W, h = [0.315, 0.34, 0.37, 0.42][n - 13] * k, col = n === 13 ? P : CF;
+        const f = foil(X(0.1), Y0 + h, [0.25, 0.27, 0.3, 0.33][n - 13] * k, 7, 0.028 * k), te = f[4];
+        const g2 = foil(te[0] + 0.035 * k, te[1] + 0.028 * k, [0.14, 0.15, 0.17, 0.19][n - 13] * k, n === 13 ? 24 : n === 14 ? 34 : 32, 0.02 * k), te2 = g2[4];
         wing(f, span, col); wing(g2, span, col);
         if (proto && !m.legs) { const xf = m.front != null ? Math.min(XF(0.635), m.front) : XF(0.635);   // (a fin along the roof's middle carries it; front: as far forward as it may reach)
           K.endplate([[xf, RY(xf, 0) - 0.004], [X(0.04), RY(X(0.04), 0) - 0.004], [X(-0.06), lowerAt(f, X(-0.06)) + 0.006 * k], [X(0.095), lowerAt(f, X(0.095)) + 0.006 * k]], 0, 0.014 * k, P);
           K.box(XF(0.24) - 0.06 * k, RY(XF(0.24) - 0.06 * k, 0) - 0.004 * k, 0, 0.12 * k, 0.014 * k, 0.05 * k, 0, DK); }
         else for (const sd of [-1, 1]) pylon(sd * ZL(0.28 * kz), XF(0.28), X(0.1), X(0.09), X(-0.08), f, n === 13 ? DK : AL, 0.016 * k);
         const epCol = n === 13 ? P : n === 14 ? RED : CF;
-        for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = (n >= 15 ? 0.17 : 0.09) * k, hi = (n >= 15 ? 0.08 : 0.04) * k;
+        for (const sd of [-1, 1]) { const z = sd * (span + 0.007 * k), e0 = f[0][0] + 0.03 * k, e1 = te2[0] - 0.025 * k, lo = [0.11, 0.13, 0.18, 0.22][n - 13] * k, hi = [0.05, 0.06, 0.09, 0.12][n - 13] * k;
           plate(n >= 15 ? [[e0 + 0.06 * k, f[0][1] - lo], [e1, te2[1] - lo - 0.12 * k], [e1, te2[1] + hi], [e0 - 0.04 * k, f[0][1] + 0.05 * k]]
             : [[e0, f[0][1] - lo], [e1, te2[1] - lo - 0.08 * k], [e1, te2[1] + hi], [e0, f[0][1] + 0.04 * k]], z, epCol, 0.01 * k);
           if (n === 14) for (let i = 0; i < 3; i++) K.rect(te[0] - (0.01 + i * 0.022) * k, te[1] + (0.035 + i * 0.012) * k, z + sd * 0.0055 * k, 0.012 * k, 0.012 * k, AL, { dir: side(sd) });   // (the flap's adjusters)
@@ -302,7 +303,8 @@ var DELI = (function () {
         ann(0.01, 0, 0.035, 0.065, [0.86, 0.87, 0.9], L, 16); disc(0.01, 0, 0.035, [0.7, 0.72, 0.75], L, 12); disc(0.01, 0, 0.014, [1, 0.97, 0.88], L + 0.003, 8); break; }
       case 4: {   // okrogli, klasični: two round lamps a side in a black panel, chrome rings, ringed glass (Normalni: eight sides, the
         // four round lamps within the room for one car with parts on a car whose stock lamp is small: MIŠKA's, the user's choice 30. 10.)
-        const q = K.hi ? 16 : 13;
+        // (Visoki: sixteen sides; on a small lamp, a radius under 2 cm, thirteen too: the edge differs by 0.3 mm)
+        const q = K.hi && 0.067 * s >= 0.02 ? 16 : 13;
         at0(0, 0); lamp([circ(-0.072, 0, 0.067, q), circ(0.075, 0, 0.067, q)], WARM, K.chrome, 0.012);
         face(rrect(0, 0, 0.3, 0.16, 0.03, 2), [0.06, 0.06, 0.065], -0.006);
         for (const u of [-0.072, 0.075]) { ann(u, 0, 0.042, 0.047, [0.82, 0.8, 0.72], L, q); disc(u, 0, 0.018, [0.86, 0.87, 0.9], L + 0.002, 10); }
@@ -373,11 +375,30 @@ var DELI = (function () {
   const seg = (K, k) => K.hi ? k : Math.max(6, Math.round(k * 0.6));   // (a round shape's segments: fewer on Normalni)
   const has = (id) => !!BUILD[id] || id === 'platisca';
   function build(K, id, n, m, M) { const b = BUILD[id]; if (!b || !m) return false; b(K, n, m, M); return true; }
+  // THE FOUR SPOILERS (1. 1. 2027, P2j): the aero kit is three elements (the front, the side and the lower rear spoiler), the wing the fourth;
+  // the first of their 16 options is the stock part (never kept: the element is left out). Who has the kit or the old wing 1 (an older save,
+  // peer or replay; a number: fitted, a list: bought) has the same parts one by one, their effect and worth the same; what is there of the
+  // three already stays. Nothing of the old in it: o as it is
+  const AERO3 = ['spojler_spredaj', 'spojler_strani', 'spojler_zadaj'], SPOJLERJI = AERO3.concat('krilo');
+  const AERO_IZ = (n) => n === 1 ? [2, 0, 0] : n === 2 ? [0, 2, 0] : n === 3 ? [3, 3, 0] : n === 4 ? [0, 0, 4] : [n, n, n];   // (the kit's option → the three's)
+  function split(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    const w = o.krilo, w1 = Array.isArray(w) ? w.includes(1) : +w === 1; if (o.aero === undefined && !w1) return o;
+    const out = Object.assign({}, o), a = o.aero, one = (L) => L.filter((n, i) => n && L.indexOf(n) === i); delete out.aero;
+    if (w1) out.krilo = Array.isArray(w) ? one(w.map(n => n === 1 ? 2 : n)) : 2;
+    if (a === undefined) return out;
+    AERO3.forEach((id, i) => {
+      if (Array.isArray(a)) { const L = one((Array.isArray(out[id]) ? out[id] : []).concat(a.map(n => AERO_IZ(n)[i]))); if (L.length) out[id] = L; }
+      else if (!(out[id] >= 1) && +a >= 1 && AERO_IZ(+a)[i]) out[id] = AERO_IZ(+a)[i];
+    });
+    return out;
+  }
   // a car's fitted parts as a vehicle can show them: an object of the elements DELI knows, options 1..16 (M: only those it has a mount for)
   function clean(deli, M) {
     const out = {}; if (!deli || typeof deli !== 'object') return out;
+    deli = split(deli);
     const mounts = M && M.def && M.def.mounts;
-    for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= 1 && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
+    for (const id of Object.keys(deli)) { const n = Math.round(+deli[id]); if (EL[id] && n >= (SPOJLERJI.includes(id) ? 2 : 1) && n <= 16 && (!M || (has(id) && mounts && mounts[id]))) out[id] = n; }
     return out;
   }
   // the drawn parts' key (render.js: a car with parts has a body of its own, cached by it): '' when nothing of them shows on M
@@ -403,5 +424,5 @@ var DELI = (function () {
     return e;
   }
 
-  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
+  return { DATA, element, option, has, build, add, seg, wheel, mesh, effect, clean, split, SPOJLERJI, key, lampLook, mounts: (M) => (M && M.def && M.def.mounts) || null };
 })();

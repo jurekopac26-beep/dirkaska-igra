@@ -72,7 +72,7 @@ var TRACK_DEFS = TRACK_DEFS || [];
       goPass: ["And away they go, up the Kotor serpentine!", "And they're off! Thirteen hairpins to the top!", "The race is on! The pack charges up the mountain!"],
       introPassTT: ["Welcome to {track}! Thirteen hairpins, just you and the clock.", "Here we are at the foot of the hairpins above Kotor. {cps} checkpoints between you and the top.", "Welcome to {track}! No rivals this time, only the clock and the mountain."],
       goPassTT: ["Green light! The clock is running!", "Go! Attack the hairpins!", "And you're away! Up above the bay!"],
-      introTraffic: ["Welcome to {track}, and the road is open today: cars, vans, coaches and motorbikes both ways on a narrow road. Just you and {rival}, first to the top wins!", "Here we are on the old road above Kotor. A duel with {rival} through the summer traffic. Mind the coaches in the hairpins!"],
+      introTraffic: ["Welcome to {track}, and the road is open today: cars, vans, coaches and cyclists both ways on a narrow road. Just you and {rival}, first to the top wins!", "Here we are on the old road above Kotor. A duel with {rival} through the summer traffic. Mind the coaches in the hairpins!"],
       introPolice: ["Welcome to {track}! The police want a word with you, and they are right behind. Get up the hairpins without getting caught!", "Here we are above the Bay of Kotor, and the lights are already flashing. Five kilometres up the mountain. Do not stop!"],
       escaped: ["You made it up the hairpins! The police will have to wait for another day!", "Escaped! Up the Kotor serpentine and away!"],
       summitRecord: ["At the top! A new personal best, {time}!", "Record run! {time} up all thirteen hairpins!", "What a climb! New personal best, {time}!"],

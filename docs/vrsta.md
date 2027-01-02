@@ -9,9 +9,9 @@ Ena tema = ena vrstica: račun, veja, PR, stanje. Seja vrstico zasede, **preden 
 
 | Tema | Račun | Veja | PR | Stanje |
 |---|---|---|---|---|
+| Krog 19: predmeti ob progi se razbijejo, brez nevidne ograje v hribu, pet novih vozil | jure.kopac26 | `zbirna/krog19b` | #2491 | Potrjeno, golden narejen, čaka CI (2. 1.). |
+| Krog 20: garaža, vreme »Changing«, oblaki, grafika prog | jure.kopac26 | `zbirna/krog20` | še brez PR | Po krogu 19 popravki, golden in CI. |
 | Novi trki, 1. in 2. stopnja (kartica 812); 3. stopnja na `trki/avto-avto-2912` | jure.kopac26 | `zbirna/trki-m5-2912` | #2434 | Pregled DA, golden narejen, čaka CI (29. 12.). |
-| Vrste rastja in krošnje (K1403, pregled K1423 in K1447) | jure.kopac26 | `grafika/rastje-main-2812` | #2432 | Potrjeno (kartica 868), golden narejen, CI teče. |
-| Novi videzi desetih prog in Ghoufi 11 m s črtami | jure.kopac26 | `zbirna/krog12-3012` | #2474 | Potrjeno; po #2432 golden in `main`. |
 | Pokali in kariera na izbranih progah (811) | jure.kopac26 | `kariera/pokali-brez-zamrznjenih-2912` | #2435 | V pregledu (29. 12.). |
 | Dirka brez uvoda | jure.kopac26 | `meni/brez-uvoda-2912` | brez PR | V pregledu (29. 12.). |
 | Promet kot v resnici (kolone) in tramvaj v Zürichu | jure.kopac26 | `promet/kolone-2912`, `proge/zurich-tramvaj-2912` | brez PR | V delu (29. 12.). |

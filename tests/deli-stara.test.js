@@ -17,7 +17,7 @@ const t0 = Date.now(); let n = 0, bad = 0;
 const check = (name, ok, info) => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info ? ' [' + info + ']' : ''}`); };
 const C = loadCore(), X = loadRender(C), R = X.Render, D = X.DELI;
 
-const STARA = { formula: 20, lm: 26, truck: 36, kaze: 38, rally: 38, muscle: 38, ev: 37 };   // (elements with a mount: docs/deli/<id>.md)
+const STARA = { formula: 22, lm: 28, truck: 38, kaze: 40, rally: 40, muscle: 40, ev: 39 };   // (elements with a mount: docs/deli/<id>.md)
 const HIDDEN = ['filter_zraka', 'cip', 'turbo', 'akumulator', 'vzmeti', 'amortizerji', 'stabilizatorji', 'dim_gum'];
 // (over 300 at the Normal detail, measured 24. 12. 2026: the builder's own count, the same on the cars with a kit; the garage's one car only)
 const VEC = { 'truck nalepke': 344, 'rally nalepke': 428, 'muscle nalepke': 424, 'ev nalepke': 348 };
@@ -33,7 +33,7 @@ for (const id of Object.keys(STARA)) {
   const M = C.MODELS.find(m => m.id === id), mo = (M && M.def && M.def.mounts) || {}, els = Object.keys(mo).filter(k => D.has(k));
   check(`${id}: without a kit, ${STARA[id]} elements with a mount, the outline (lupina) no element`, !!M && !M.kit && !!mo.lupina && !D.has('lupina') && els.length === STARA[id], `${els.length}`);
   const nob = els.filter(e => !D.element(e)), nokey = [], fails = [], over = [], inner = []; let top = ['', 0];
-  for (const el of els) for (let k = 1; k <= 16; k++) {
+  for (const el of els) for (let k = (((D.element(el) || {}).kategorije || [{}])[0].moznosti || [{}])[0].serijsko ? 2 : 1; k <= 16; k++) {   // (a spoiler's first choice is the stock one: nothing drawn)
     if (!D.key(D.clean({ [el]: k }, M), M)) { nokey.push(el + k); continue; }
     const r = R.oldDeli(M, { [el]: k }, 0xc0392b, true, true), hid = HIDDEN.includes(el);
     if (hid) { if (r && r.geo) inner.push(el + k); if (r && r.geo) r.geo.dispose(); continue; }

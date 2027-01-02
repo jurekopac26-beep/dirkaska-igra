@@ -262,7 +262,7 @@
       career = Kariera.diffIzbran(careerNew()); careerSave(); careerLoad(); potZamenjaj(); champ = null; champSave(); try { localStorage.removeItem(champKey() + '-caka'); } catch (_) { } champSwap();
       S.car = Core.MODELS.findIndex(m => m.id === career.cars[0]); save(); return true;
     };
-    return Promise.race([Shramba.snap('kariera').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)
+    return Promise.race([Shramba.snap('kariera').catch(() => null), new Promise((r) => setTimeout(r, 15000))]).then(go);   // (the copy first, at most 15 s: on a busy machine 3 s ran out before it was written)
   }
   // its row: the button, or (ask) what is lost with Začni znova and Prekliči; not while a race is paused
   function nkRow(ask) {
@@ -503,10 +503,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // restore = no faster without shadows, so they come back; keep = never switch them off again; best = the shortest window (the screen's
   // own frame time, ~16.7 ms at 60 Hz); need = good windows before a step back up (doubled when one fails at once); w, upW = the window's
   // number, the last step up's; streak = good windows in a row; trial = windows till a step up of the shadows is judged, upFrom = from what;
-  // upLock = no more steps up of the shadows this visit
-  const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false, best: Infinity, need: 3, w: 0, upW: -9, streak: 0, trial: 0, upFrom: '', upLock: false };
+  // upLock = no more steps up of the shadows this visit; 'full' = a phone's full shadows (docs/telefon-sence-svet.md); bz, busy = the frames'
+  // own work on the main thread (sum, the window's mean in ms); sur = windows with a surplus in a row; fullBad = short windows in a row under
+  // the full shadows; fullLock = these not tried again this visit; low = windows at the floor of every cheap lever; lim30, limD = the
+  // system's own 30 frames a second (the resolution where it began, its fall since); fake = only the windows a test feeds count (adaptFeed)
+  const perf = { sum: 0, n: 0, good: 0, slow: 0, pending: false, slowAvg: 0, check: 0, restore: false, keep: false, best: Infinity, need: 3, w: 0, upW: -9, streak: 0, trial: 0, upFrom: '', upLock: false, bz: 0, busy: 0, sur: 0, fullBad: 0, fullLock: false, low: 0, lim30: 0, limD: 0, fake: false };
   let autoNoShadows = false;   // shadows switched off by adaptive() for this visit only (never saved: S.shadows keeps the player's choice)
   let autoShLite = false;   // the cheaper shadows chosen by adaptive() for this visit only (Render's settings.shadowLite)
+  let autoShFull = false;   // a phone's full shadows, given by adaptive() for this visit only to one with a lasting surplus (docs/telefon-sence-svet.md)
   let noAdapt = false; try { noAdapt = localStorage.getItem('tdgp-noadapt') === '1'; } catch (_) { }   // automated tests: resolution and shadows stay as set
   let hzCap = !noAdapt; try { hzCap = hzCap || localStorage.getItem('tdgp-hzcap') === '1'; } catch (_) { }   // (the 60 fps cap over 100 Hz, see vs: off in automated tests, whose own clock hands out every frame; tdgp-hzcap: on, tools/zatikanje-start.mjs)
   let autoDrive = false;   // automated tests: the player's car drives itself (window.__game.autoDrive)
@@ -814,12 +818,14 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const rivShare = (d, n) => { const M = Core.MODELS[S.car]; return clamp(n / Math.max(1, Core.fieldSize(M.oneMake ? null : M, d.raceRivals || d.rivals || NUM_AI)), 0, 1); };
   function shadowsOn() { return !!S.shadows && !autoNoShadows; }
   // the cheaper shadows (Render.applySettings' shadowLite: five look-ups into a 1024 map instead of PCF's 17 into Visoka's 2048): on a
-  // phone (a coarse pointer) from the start, elsewhere a step adaptive() takes before none at all. Tests set tdgp-noadapt and keep the full ones
-  function shadowLite() { return shadowsOn() && !noAdapt && (phoneSh || autoShLite); }
+  // phone (a coarse pointer) from the start, elsewhere a step adaptive() takes before none at all. Tests set tdgp-noadapt and keep the full ones.
+  // A phone with a lasting surplus (autoShFull, adaptive()) is given the full ones, on trial, and loses them first
+  function shadowLite() { return shadowsOn() && !noAdapt && (phoneSh ? !autoShFull : autoShLite); }
   // adaptive graphics detail (LOD): the tier the world is built at. 0 = NIZKA (the phone budget, up to ~300 draw calls and ~900k vertices),
   // 1 = SREDNJA, 2 = VISOKA (today's full detail, a no-op). 'Samodejno' picks a tier from the device (autoTier, set at start-up and nudged by
   // adaptive()). Tests set tdgp-noadapt and so freeze 'Samodejno' to VISOKA, keeping the golden worlds the full-detail reference.
   let autoTier = 2;
+  let worldTier = 2;   // the tier the world on the screen was built at (autoTier lowered by adaptive() counts from the next build: never rebuilt mid-race)
   function detailTier() {
     switch (S.detail) { case 'low': return 0; case 'med': return 1; case 'high': return 2; }
     return noAdapt ? 2 : autoTier;
@@ -829,10 +835,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   let detailDistK = 1;
   const TIER_DIST = [165, 320, Infinity];   // NIZKA / SREDNJA / VISOKA — runtime far-vegetation cull distance (metres)
   function detailDistFor(tier) { const base = TIER_DIST[tier]; return base === Infinity ? Infinity : base * detailDistK; }
-  function applyDetailDist() { Render.setDetailDist(detailDistFor(detailTier())); }
+  const distTier = () => S.detail === 'auto' ? worldTier : detailTier();   // ('Samodejno': the world on the screen's own; the player's choice at once)
+  function applyDetailDist() { Render.setDetailDist(detailDistFor(distTier())); }
   // the device's graphics tier for 'Samodejno', read once at start-up from the GPU name (WEBGL_debug_renderer_info) and the device hints:
   // known weak mobile/integrated GPUs start at NIZKA, known strong ones at VISOKA, the rest fall back to the core/memory hint. During play
-  // adaptive() only tightens the runtime draw distance (it never rebuilds), so this initial choice is what the world is built at.
+  // adaptive() only tightens the runtime draw distance; after a lasting slowness the next world is built a tier lower (autoTier, lowTick).
   function gpuTier() {
     let s = '';
     try { const c = document.createElement('canvas'); const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
@@ -842,7 +849,18 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (/rtx|radeon rx|geforce|apple m[1-9]|apple a1[3-9]|adreno \(tm\) [78]\d\d|adreno [78]\d\d/.test(s)) return 2;   // strong desktop / recent mobile
     return 1;   // named but unknown: the middle
   }
-  function initAutoTier() { try { const t = gpuTier(); autoTier = t != null ? t : (lowEnd ? 1 : 2); } catch (_) { autoTier = lowEnd ? 1 : 2; } }
+  // the tier adaptive() lowered on a phone is kept for the next visit (docs/telefon-sence-svet.md), as '<tier>@<the game's version>': only
+  // with 'Samodejno' and only for the same version of the game. A new version tries the device's own tier again, and the player's own choice
+  // of Podrobnosti or Grafika forgets it. This device's own: never in the profile's file nor in a copy (profKeys, js/shramba.js). On a
+  // computer it holds for this visit only
+  const TIER_KEY = 'tdgp-raven';
+  function keepTier() { if (phoneSh && !noAdapt) Shramba.keep(TIER_KEY, autoTier + '@' + GAME_VER); }
+  function dropTier() { try { localStorage.removeItem(TIER_KEY); } catch (_) { /* no storage */ } }
+  function keptTier() { if (!phoneSh || noAdapt) return null; try { const v = localStorage.getItem(TIER_KEY); return v === '0@' + GAME_VER || v === '1@' + GAME_VER ? +v[0] : null; } catch (_) { return null; } }
+  function initAutoTier() {
+    try { const t = gpuTier(); autoTier = t != null ? t : (lowEnd ? 1 : 2); } catch (_) { autoTier = lowEnd ? 1 : 2; }
+    const k = keptTier(); if (k !== null && k < autoTier) autoTier = k;   // (never higher than the device's own)
+  }
   // the picture's settings to the renderer only when they change (it builds every shader again: a language or a sound switch must not)
   let rsKey = '';
   function renderSettings() { const rs = { quality: S.quality, shadows: shadowsOn(), shadowLite: shadowLite(), camera: S.camera, carDetail: S.carDet }, k = JSON.stringify(rs); if (k !== rsKey) { rsKey = k; Render.applySettings(rs); } Render.setSaver(saverOn()); applyDetailDist(); }
@@ -923,7 +941,8 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     S[key] = num.includes(key) ? +v : v;
     if (key === 'season') { if (!SEAS.includes(S.season)) S.season = 'summer'; const id = race ? race.track.def.id : S.track; seaKeep(id); S.season = seaOf(id); if (!race) seaTrk = S.track; }   // (kept for the track at hand: a track of the north its own, Sever v snegu; def.noWinter: a winter is kept for the others, the summer here)
     if (key === 'lang') Lang.set(S.lang);   // (before the settings apply: what they write is in the new language)
-    if (key === 'shadows') { autoNoShadows = autoShLite = false; perf.pending = perf.restore = false; perf.keep = perf.upLock = true; perf.trial = 0; }   // the player's own choice wins for the rest of the visit
+    if (key === 'shadows') { autoNoShadows = autoShLite = autoShFull = false; perf.pending = perf.restore = false; perf.keep = perf.upLock = perf.fullLock = true; perf.trial = 0; }   // the player's own choice wins for the rest of the visit
+    if (key === 'detail' || key === 'quality') dropTier();   // (the player's own choice: the tier kept from an earlier visit is forgotten)
     if (key === 'saver') { perf.sum = perf.n = 0; perf.good = perf.slow = 0; }   // (the frame times measured again from now)
     if (key === 'tower') { twCls(); if (tw) { tw.html = ''; tw.at = 0; } }
     if (key === 'line') Render.setLine(!!race && lineWant());
@@ -2235,7 +2254,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     s.lost = lost.filter((n, i) => lost.indexOf(n) === i && !(brezS && SK_STEKLO.indexOf(n) >= 0)).sort();
     const nic = s.dmg < 0.01 && s.praske < 0.01 && !s.lost.length && !kolesa.some(Boolean) && !Object.keys(s.cona).some(k => s.cona[k] >= 0.01);
     const d = st ? dirkaOf(P, st, !((P.repairN || 0) > 0) && isObj(prej) && isObj(prej.dirka) ? prej.dirka : null) : null;
-    if (nic && !(d && (d.k >= 0.005 || d.udarci.length || d.scr >= 0.005 || (d.sledi && d.sledi.length) || (d.strgi && Math.max(d.strgi[0], d.strgi[1]) >= 0.005)))) return null; if (d) s.dirka = d; return s;   // (the lightest knock and scratch kept too: the garage draws them)
+    if (nic && !(d && (d.k >= 0.005 || d.udarci.length || d.udarciP || d.scr >= 0.005 || (d.sledi && d.sledi.length) || (d.strgi && Math.max(d.strgi[0], d.strgi[1]) >= 0.005)))) return null; if (d) s.dirka = d; return s;   // (the lightest knock and scratch kept too: the garage draws them)
   }
   // the car exactly as the race finished it (st: Render.stanjeOf, the race's view), for the garage to build it the same (Render.garageState):
   // its knocks (udarci: the view's own, in order; the career's old ones of the race before taken from that race's, pd), the core's parts,
@@ -2273,6 +2292,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       if (!z) sl.push(e); else if (e[3] > z[3]) z[3] = e[3]; }   // (the same place in both: one mark, the stronger)
     while (sl.length > 16) { let j = 0; for (let k = 1; k < sl.length; k++) if (sl[k][3] < sl[j][3]) j = k; sl.splice(j, 1); }
     if (sl.length) d.sledi = sl;
+    // (udarciP: a semi-trailer's dents, Render's udPrik: this race's, the race before's only where this one has none within 0.7 m, the core's own measure)
+    const okP = (q) => Array.isArray(q) && q.length === 4 && q.every(Number.isFinite) && q[2] > 0, tP = (Array.isArray(st.udarciP) ? st.udarciP : []).filter(okP);
+    for (const q of pd && Array.isArray(pd.udarciP) ? pd.udarciP.filter(okP) : []) { const z = tP.find(o => o[3] === q[3] && Math.hypot(o[0] - q[0], o[1] - q[1]) < 0.7); if (!z) tP.push(q); else if (q[2] > z[2]) z[2] = q[2]; }
+    if (tP.length) d.udarciP = tP.slice(0, 32);
     const ch = (a) => Array.isArray(a) && a.length === 4 && a.every(Number.isFinite) && a[3] > 0 ? a.map(x => Math.round(clamp(x, -20, 20) * 1000) / 1000) : null, c1 = ch(st.char), c0 = pd ? ch(pd.char) : null;
     if (c1 || c0) d.char = c1 && c0 ? (c0[3] > c1[3] ? c0 : c1) : c1 || c0;   // (the soot of a wreck or a fire; unrepaired: the worse of the two races)
     return d;
@@ -2315,10 +2338,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // a race left before its finish (the pause's Ponovi or Glavni meni, P1): the car comes home as it is too, when this race put a knock on it or
   // took a part off. KONEC IGRE left: kept again as the car is now (skodaKonec kept it as the wheel came off; since then it slid on and burnt)
   function skodaPusti(mode) {
-    const P = race && race.player; if (!P || film || typeof Render === 'undefined' || !Render.stanjeOf) return;
+    const P = race && race.player; if (!P || film || race.sola || typeof Render === 'undefined' || !Render.stanjeOf) return;   // (Šola vožnje: its car is whole every drive, nothing kept)
     if (screen === 'over') { if (!race.skZnova && (race.skV || race.skVid)) { race.skZnova = true; skodaZnova(P); } return; }
     if (P.finished || race.skKar || race.skBrez || race.skVid || (race.quali && mode !== 'quali')) return;   // (qualifying over: the same car goes on to the race)
-    const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !(P.wreck && P.wreck.nL)) return;
+    const st = Render.stanjeOf(P); if (!st || !(st.udarci || []).some(d => !d.old) && !((st.udarciP || []).length && tlN(P) > (race.tlN0 || 0)) && !(P.wreck && P.wreck.nL)) return;   // (tlN: the trailer's)
     if (!race.skPred) race.skPred = skodaPred(P.m.id); race.skPusc = true;
     if (!vKar()) skodaBrez(); else if (rentId() === P.m.id) skodaVid(P, P.m.id); else careerAfter(true);
   }
@@ -2345,9 +2368,13 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // outside the career the car starts a race of its own as the menu shows it: the dents and the dirt of its last race still on it (the user,
   // 24. 12. 2026: »barva, deli in poškodbe iz garaže veljajo povsod«). Drawn alone (P.dents old: no sound, no debris, not kept twice, dirkaOf;
   // P.dirt0): the car's damage, parts and driving are a new car's; in the career careerCond brings the wear itself
+  // A semi-trailer's dents the same in the career too (the look alone: nothing of the race is reckoned by them, Core.tlDentSet)
+  const tlN = (P) => { let n = 0; for (let T = P.tl; T && T.tl === true; T = T.next) n += Core.tlDentN(T); return n; };
   function skodaVozi(M, apart) {
-    const P = race && race.player; if (apart || !P || vKar() && !profilov(M.id) || P.m.id !== M.id) return;
+    const P = race && race.player; if (apart || !P || P.m.id !== M.id) return;
     const d = skodaKaze(M.id, race.skPred); if (!d) return;
+    if (P.dmgMode && Array.isArray(d.udarciP)) { let k = 0; for (let T = P.tl; T && T.tl === true; T = T.next, k++) Core.tlDentSet(T, d.udarciP.filter(e => e[3] === k).slice(0, 16).map(e => ({ lx: e[0], lz: e[1], amt: Math.min(0.36, e[2]) }))); race.tlN0 = tlN(P); }
+    if (vKar() && !profilov(M.id)) return;
     if (Number.isFinite(d.k) && d.k > 0) P.dirt0 = Math.min(1, d.k);
     if (P.dmgMode) for (const e of (Array.isArray(d.udarci) ? d.udarci : []).slice(0, 96)) if (isObj(e) && Number.isFinite(e.lx) && Number.isFinite(e.lz) && e.amt > 0) P.dents.push(Object.assign({}, e, { old: true }));
   }
@@ -2494,7 +2521,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (ldBusy) { ldNext = [id, cb0, own]; Nalaganje.cakaDruga(id); return; }
     const cb = () => { ldWait = true; prometThen(track.def, () => { if (no !== ldReq) return; ldWait = false; Nalaganje.zapri('dirka', cb0); }); };   // (the region's traffic vehicles before the race: loaded while the world builds)
     if (!own && seaSync(id)) Render.setAtmos({ season: S.season, tod: S.tod });   // (the track's season before its world: a track of the north in winter, Sever v snegu)
-    if (track && track.def.id === id && !Render.worldStale && !ldBad) { cb(); return; }
+    if (track && track.def.id === id && !Render.worldStale && !ldBad && worldTier === detailTier()) { cb(); return; }   // (worldTier: the same track built again when adaptive() lowered the tier for the next race)
     prometLoad(Core.TRACKS.find(d => d.id === id));   // (the same track: rebuilt only when it paints itself for the season and that changed: Vršič)
     const msg = tr('Nalagam progo {0}…', Lang.of(Core.TRACKS.find(d => d.id === id), 'name') || '');
     $('ld-msg').textContent = msg;
@@ -2511,7 +2538,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // a step that returns true has more to do and runs again after the next frame
     let gw = null;
     const steps = [
-      () => { if (!gw) { track = getTrack(id); track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier()); return true; }
+      () => { if (!gw) { track = getTrack(id); worldTier = detailTier(); perf.low = 0; track.ovire(worldTier + (S.quality === 'retro' ? 'r' : '')); gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, worldTier); return true; }
         if (!gw.next().done) return true; gw = null; applyDetailDist(); demo = demoAt = null; mm.img = null; mm.w = 0; },   // (applyDetailDist: the new world's far-vegetation cull distance for this tier) (demoAt too: the last track's demo holds its props' floor, in Monaco the whole world)
       () => Render.precompile(),
       () => Render.mudStep(8),   // (the ground's colours for the earth the wheels carry onto the road, some ms per frame: js/render.js)
@@ -2743,7 +2770,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   const b64u = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
   async function packStr(s) { if (typeof CompressionStream !== 'function') return null; return b64u(new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); }
   async function unpackStr(p) { const b = atob(p.replace(/-/g, '+').replace(/_/g, '/')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }
-  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nosever' && k !== 'tdgp-nalaganje') a.push(k); } return a; };
+  const profKeys = () => { const a = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^tdgp-/.test(k) && k !== 'tdgp-noadapt' && k !== 'tdgp-nosever' && k !== 'tdgp-nalaganje' && k !== TIER_KEY) a.push(k); } return a; };
   // (app: 'apex-racing' in the profile, ghost and challenge files and links is the game's first name: kept, so the ones saved or sent before still load)
   // (extra: the progress kept outside the tdgp- keys, the missions' records (Shramba.extras); an older game reads only data)
   function profExport() {
@@ -2765,7 +2792,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       try { localStorage.setItem('tdgp-defaults-v2', '1'); localStorage.setItem('tdgp-defaults-v3', '1'); localStorage.setItem('tdgp-defaults-v4', '1'); localStorage.setItem('tdgp-defaults-v8', '1'); } catch (_) { }
       stHold = true; location.reload();
     };
-    Promise.race([Shramba.snap('uvoz').catch(() => null), new Promise((r) => setTimeout(r, 3000))]).then(go);   // (the copy first, at most 3 s)
+    Promise.race([Shramba.snap('uvoz').catch(() => null), new Promise((r) => setTimeout(r, 15000))]).then(go);   // (the copy first, at most 15 s: on a busy machine 3 s ran out before it was written)
     return true;
   }
   // the saved game kept safe (js/shramba.js) on screen. The results: from the fifth race (or time trial) on, an offer to save the profile
@@ -3346,6 +3373,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // the start (the user, 29. 12. 2026): once the track is loaded, the chase camera from the first frame, nothing to answer and nothing to watch:
   // three amber lights (CD_N, CD_S), then the green one, in every mode with a start from the grid. Without the lights: from a flying start
   // (flyStep), a qualifying lap. Online the host's clock: NET_INTRO and the five lights
+  // the same track again: its world first built a tier lower when adaptive() asked for it in the race just driven (raceAgain; the loading
+  // screen shows, as for any track; never online, where the others would wait)
+  function raceAgain(mode) { if (track && worldTier !== detailTier() && !(mp && mp.race)) ensureTrack(track.def.id, () => newRace(mode)); else newRace(mode); }
   function newRace(mode) {
     { const p = prometLoad(track.def); if (p) { p.then(() => newRace(mode)); return; } }   // (the region's traffic vehicles first; ensureTrack has them by now as a rule)
     skodaPusti(mode); const zPred = skodaNaprej();
@@ -3387,7 +3417,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
         remote: on.grid.filter(id => id !== mp.me).map(id => { const F = rs.find(p => p.id === id) || { name: tr('Prijatelj'), car: M.id, color: 0 };
           return { id, model: modelById(F.car), color: PLAYER_COLORS[F.color] || PLAYER_COLORS[0], num: nums[id], name: F.name, grid: on.grid.indexOf(id) + 1, police: !!on.tf && on.pol === id, look: Core.lookRead(F.look) || undefined }; }) }));
     } else if (SO.cur) {   // Šola vožnje · vožnja skozi šolo (js/sola.js): alone, the school's car, dry, one run to the town's end (the hidden track 'sola')
-      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola', car: 'levs' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false }, SO.opts()));
+      race = new Core.Race(track, Object.assign(schoolOpts({ id: 'sola', car: 'levs' }), { laps: 1, fuel: false, tyres: false, flags: false, chars: false, radio: false, damage: +S.damage, wheelRule: +S.wheelOver ? WHEEL_RULE : undefined }, SO.opts()));   // (P28: the school's car is damaged as a race's, by Nastavitve, for this drive alone: nothing of it is kept)
       race.sola = true;
     } else if (school) {   // the driving school's frame: alone, dry (a task of SCHOOL in its own car, or Prvič na cesti's test drive)
       school = { L: school.L, ph: physOf() };
@@ -3405,9 +3435,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     }, prviOpts(), ZB.opts(zctx)));   // (Prvič na cesti: the first race; Zabava: a novelty's mode, js/zabava.js)
     if (typeof Vnos !== 'undefined') Vnos.made(Core, race, { kind: tt ? 'tt' : quali ? 'quali' : ch ? 'chal' : 'race' });   // (a repeatable race: its input recorded from here, js/vnos.js)
     if (race.player) race.player.pitCmp = S.pitCmp;
-    if (zPred && zPred.id === M.id && zPred.kar === vKar() && !(on || school || ch)) race.skPred = zPred;   // (Ponovi: the car as it was before the run left)
-    skodaVozi(M, !!(on || school || ch));   // (outside the career: its last race's dents and dirt, the look alone)
-    careerCond(M, !!(on || school || ch));   // (the career: the car's wear from its last races, till the garage's service)
+    if (zPred && zPred.id === M.id && zPred.kar === vKar() && !(on || school || ch || SO.cur)) race.skPred = zPred;   // (Ponovi: the car as it was before the run left)
+    skodaVozi(M, !!(on || school || ch || SO.cur));   // (outside the career: its last race's dents and dirt, the look alone; Šola vožnje's car is whole every drive)
+    careerCond(M, !!(on || school || ch || SO.cur));   // (the career: the car's wear from its last races, till the garage's service)
     SO.made(race);   // (Šola vožnje: the hidden track's hooks, track.free/wall2/surf2/ground2/bank2, js/sola.js)
     ZB.made(race, zctx);
     if (track.def.mist) race.opts.mist = !race.rain && !W.wx && !quali && (S.tod === 'dawn' || ((S.weather === 'random' || S.weather === 'change') && grand() < track.def.mist));   // Big Sur: the marine layer (Render: dyn.bsMist), every morning and on some dry runs
@@ -4385,10 +4415,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (P.pitState === 'repair' && (!Render.crew || !Render.crew.P)) { pitWrenchT -= dt; if (pitWrenchT <= 0) { pitWrenchT = 0.28 + Math.random() * 0.35; Sfx.wrench(); } }   // (no crew of the player's: the old rattle; with the crew Sfx hears its guns, jacks and the rest itself: Sfx pitStep)
     if (P.propSnd) { Sfx.knock(P.propSnd, P.propSndV); if (P.propSndV > 9 && (P.propSnd === 'tstack' || P.propSnd === 'bstack' || P.propSnd === 'rbstack' || P.propSnd === 'crate' || P.propSnd === 'isign')) vibrate(25); P.propSnd = null; P.propSndV = 0; }   // knocked a cone, tyres or bales
     if (P.fall && !fallSeen && phase === 'racing') { fallSeen = true; showMsg(tr('ZGRMEL SI V PREPAD!'), 'slow', 2); Sfx.thud(1); vibrate(150); } else if (!P.fall) fallSeen = false;   // (Uncompahgre: over the edge of a drop, Race._fall)
-    if ((P.offN || 0) !== (offCar === P ? offSeen : 0)) { offCar = P; offSeen = P.offN || 0; if (offSeen && phase === 'racing') { showMsg(tr('PREDALEČ OD CESTE!'), 'slow', 1.6); vibrate(60); } }   // (Killar: a road with no barriers, too far off it: put back on it, Race._offRoad)
+    if ((P.offN || 0) !== (offCar === P ? offSeen : 0)) { offCar = P; offSeen = P.offN || 0; if (offSeen && phase === 'racing') { showMsg(tr('PREDALEČ OD CESTE!'), 'slow', 1.6); vibrate(60); } }
+    { const n = P.offC > 0 && phase === 'racing' && !P.finished ? Math.max(1, Math.ceil(3 - P.offC)) : 0; if (n !== offCnt) { offCnt = n; if (n) { showMsg(tr('Vrni se na progo') + ': ' + n, 'slow', 1.2); Sfx.beep(660, 0.12, 0.1); } } }   // (P22: more than 15 m from the road, Race._offRoad's countdown 3, 2, 1 (Car.offC); back nearer, it stops)   // (Killar: a road with no barriers, too far off it: put back on it, Race._offRoad)
     for (const c of race.cars) { c.hitWall = 0; c.hitCar = 0; c.hitDebris = 0; }
   }
-  let fallSeen = false, offCar = null, offSeen = 0;   // (offCar, offSeen: the car and its count of times put back (Race._offRoad) last told)
+  let fallSeen = false, offCar = null, offSeen = 0, offCnt = 0;   // (offCar, offSeen: the car and its count of times put back (Race._offRoad) last told)
 
   /* ---------------- the open road (Vršič: the race in the traffic) ---------------- */
   // what happened on the road (race.tf.log: a cyclist run over, a crash with the traffic; people on foot always get out of the way);
@@ -5517,6 +5548,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     race.retire(race.player);
     paused = false; Input.reset(); $('touch').classList.add('off'); $('btn-rescue').classList.add('off'); $('h-wreck').classList.remove('show'); wreckKey = '';
     clearTimeout(toast._t); $('toast').classList.remove('show');   // (the question asked is answered)
+    if (race.sola) return;   // (Šola vožnje: its own results, not passed, js/sola/izid.js over; no race's results, nothing kept)
     retired();
   }
   function retired() { Comm.stop(); Comm.say('retired', null, 5); Sfx.beep(330, 0.3, 0.12); finishRace(); }   // (the player is out: the results now)
@@ -7040,7 +7072,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     if (ldBusy) { last = now; return; }   // (a track loading in steps, ensureTrack: nothing stepped or drawn between them, as when it was one task; only the loading screen moves)
     if (saverOn() && now - last < 1000 / 30 - 3) return;   // the battery saver: 30 frames a second (every other one at 60 Hz, every fourth at 120 Hz)
     if (hzCap && vs.k > 1 && now - last < (vs.k - 0.5) * vs.ms) { vs.spare = true; return; }   // (over 60 Hz: too soon, see vs)
-    const spare = vs.spare; vs.spare = false;
+    const spare = vs.spare; vs.spare = false; const fb0 = performance.now();   // (fb0: the frame's own work, for adaptive()'s surplus)
     fr.drawn++; PH.tick(now); Napake.okvir(now, bg === 'race' && !!race && race.state === 'racing' && screen === 'none' && !paused && !replay);   // (Orodje za napake: a hitch in the race, under 20 frames a second for over 1 s)
     let dt = (now - last) / 1000; last = now;
     if (!(dt > 0)) dt = 0.001;
@@ -7101,7 +7133,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       const pr0 = PH.on ? performance.now() : 0;
       BoksiPogled.before(race, dt, acc / STEP, phase === 'racing' || phase === 'finish'); ghShow(acc / STEP); Render.frame(dt, acc / STEP, race.player, S.camera, { marker: phase === 'intro' || phase === 'lights' || (phase === 'racing' && race.time < 2.5) }); BoksiPogled.after(race);
       if (PH.on) PH.r += performance.now() - pr0;
-      adaptive(spare && vs.k > 1 ? Math.min(dt, vs.ms / 1000) : dt);   // (held back by the cap: as without it, see vs)
+      adaptive(spare && vs.k > 1 ? Math.min(dt, vs.ms / 1000) : dt, performance.now() - fb0);   // (held back by the cap: as without it, see vs)
     } else {
       if (mp && mp.race) netFrame(true);
       hudCol(0); Sfx.setDuck(Comm.talking());
@@ -7115,11 +7147,23 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // start, never mid-corner (the shaders compile again, which stalls a frame). If it is no faster without shadows (a frame-rate
   // cap such as a battery saver, not a heavy scene), they come back at the next break and are not switched off again.
   let demoAt = null;
-  function adaptive(dt) {
-    if (noAdapt || saverOn()) return;   // (the battery saver draws fewer frames at a lower resolution by choice)
-    perf.sum += dt; perf.n++;
+  function adaptive(dt, busy, fake) {
+    if (noAdapt || saverOn() || perf.fake && !fake) return;   // (the battery saver draws fewer frames at a lower resolution by choice)
+    perf.sum += dt; perf.n++; perf.bz += busy || 0;
     if (perf.sum < 2) return;
-    const avg = perf.sum / perf.n * 1000; perf.sum = 0; perf.n = 0; perf.w++;
+    const avg = perf.sum / perf.n * 1000; perf.busy = perf.bz / perf.n; perf.sum = 0; perf.n = 0; perf.bz = 0; perf.w++;
+    // the world a tier lower for the next race (decision of 22. 12. 2026, docs/telefon-sence-svet.md): 30 s of windows at the floor of every
+    // cheap lever (the lowest resolution, every effect down, still short of the screen's rate) without a full recovery between them. Only
+    // 'Samodejno', one tier a world, never mid-race: the world on the screen stays as built (worldTier). Not when the system itself holds
+    // the page at 30 (a phone's power saving, a 30 Hz screen): even frames of 33.3 ms with little work of their own, and still the same
+    // after the resolution fell by 0.2 or more (lim30: where they began, limD: the fall). A lighter world would gain nothing there.
+    // Quicker or busy windows end it, a slower one (a stall) does not; a slow one (over 36 ms) counts all the same
+    if (avg < 34.2) {
+      const k30 = Render.getDynScale();
+      perf.lim30 = avg < 32.8 || perf.busy > 16 ? 0 : Math.max(perf.lim30, k30); perf.limD = perf.lim30 ? perf.lim30 - k30 : 0;
+    }
+    const sys30 = avg < 36 && perf.limD > 0.2 - 1e-6;
+    const lowTick = () => { if (sys30) { perf.low = 0; return; } if (S.detail === 'auto' && autoTier > 0 && autoTier === worldTier && ++perf.low >= 15) { autoTier--; perf.low = 0; keepTier(); } };
     // good: as fast as the screen shows (Telefon: samodejna kakovost, O-3-15 10a). Till 3. 12. only under 15.5 ms (over 64 frames a second),
     // which a 60 Hz phone never reaches: once lowered, its resolution never came back. Now within 8 % of the shortest window yet (best)
     if (avg < perf.best) perf.best = Math.max(4, avg);
@@ -7138,9 +7182,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // it comes back last, once the resolution is whole again
     if (avg > 20 && fl < 2) { Render.setFxLevel(fl + 1); down(); }
     else if (avg > 21 && !atMin) { Render.setDynScale(Math.max(kMin, k - 0.1)); down(); }
-    else if (good) { perf.slow = 0; if (++perf.good >= perf.need && (k < 1 || fl > 0)) { if (k < 1) Render.setDynScale(Math.min(1, k + 0.05)); else Render.setFxLevel(fl - 1); perf.good = 0; perf.upW = perf.w; } }
+    else if (good) { perf.slow = 0; if (k >= 1 && fl === 0) perf.low = 0; if (++perf.good >= perf.need && (k < 1 || fl > 0)) { if (k < 1) Render.setDynScale(Math.min(1, k + 0.05)); else Render.setFxLevel(fl - 1); perf.good = 0; perf.upW = perf.w; } }
     else {
       perf.good = 0;
+      if (atMin && fl >= 2) lowTick();
       // still slow at the lowest resolution: first the cheaper shadows (no message: the picture hardly changes), then none (at the next
       // pause or race start, never mid-corner: the shaders compile again, which stalls a frame)
       if (avg > 24 && atMin && shadowsOn() && !perf.keep && !perf.pending) {
@@ -7152,9 +7197,21 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
     // the shadows a step back up (off → the cheaper ones → the full ones; a phone stays at the cheaper ones) once everything else is back
     // (the whole resolution, every effect, the far plants) and the screen's frame rate has held for 20 s: at the next break, on trial
     if ((autoNoShadows || autoShLite && !phoneSh) && S.shadows && !perf.upLock && !perf.pending && !perf.check && perf.streak >= 10 && k >= 1 && fl === 0 && detailDistK >= 1) { perf.pending = 'up'; perf.streak = 0; }
+    // a phone's full shadows (decision of 22. 12. 2026, docs/telefon-sence-svet.md): only with a lasting surplus. A window with a surplus:
+    // the screen's rate held with everything whole, the frame's own work at most half of a 60 Hz frame (8 ms on the main thread: what the
+    // frame times of a 60 Hz screen cannot show) and, on a screen over 100 Hz, frames that would have come at 80 a second or more without
+    // the cap (avg is then the time without it, see vs). 60 s of them in a row: the full ones at the next break. Under them two short
+    // windows in a row or one under 50 frames a second (past the first, which holds the shaders' compile) take them away at the next break,
+    // for the rest of the visit: on a phone they are the first to go, before the effects' and the resolution's own steps come back
+    perf.sur = good && k >= 1 && fl === 0 && detailDistK >= 1 && perf.busy <= 8 && (vs.k <= 1 || avg <= 12.5) ? perf.sur + 1 : 0;
+    if (perf.pending === 'full' && !perf.sur) perf.pending = false;   // (a window without a surplus before the break: not given, another 60 s first)
+    if (autoShFull) {
+      perf.fullBad = good || perf.w - perf.upW <= 1 ? 0 : perf.fullBad + 1;
+      if (!perf.pending && perf.w - perf.upW > 1 && (perf.fullBad >= 2 || avg > 20)) { perf.pending = 'back'; perf.upFrom = 'full'; perf.fullLock = true; }
+    } else if (phoneSh && shadowLite() && !perf.fullLock && !perf.upLock && !perf.keep && !perf.pending && !perf.check && perf.sur >= 30) { perf.pending = 'full'; perf.sur = 0; }
     // adaptive graphics detail (LOD), the deepest lever: once the resolution is at its floor and the shadows are already off and it is still
     // slow, pull the far-vegetation cull distance in; when the frame rate recovers, let it back out. Only on the lower tiers (VISOKA never culls).
-    if (detailTier() < 2) {
+    if (distTier() < 2) {
       if (avg > 24 && atMin && autoNoShadows && detailDistK > 0.5) { detailDistK = Math.max(0.5, detailDistK - 0.1); applyDetailDist(); }
       else if (good && detailDistK < 1) { detailDistK = Math.min(1, detailDistK + 0.05); applyDetailDist(); }
     }
@@ -7162,10 +7219,11 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   // a pause or a race start: carry out what adaptive() decided
   function adaptBreak() {
     const p = perf.pending, r = perf.restore; perf.pending = false;
-    if (p === 'lite') { autoShLite = true; applyShadows(); }
+    if (p === 'lite') { if (autoShFull) { autoShFull = false; perf.fullLock = true; } else autoShLite = true; applyShadows(); }
+    else if (p === 'full') { autoShFull = true; perf.fullBad = 0; perf.upW = perf.w; applyShadows(); }   // (a phone with a lasting surplus: watched in adaptive())
     else if (p === 'off') { autoNoShadows = true; perf.check = 2; applyShadows(); }
     else if (p === 'up') { perf.upFrom = autoNoShadows ? 'off' : 'lite'; if (autoNoShadows) autoNoShadows = false; else autoShLite = false; perf.trial = 2; perf.upW = perf.w; applyShadows(); }
-    else if (p === 'back') { if (perf.upFrom === 'off') autoNoShadows = true; else autoShLite = true; perf.trial = 0; applyShadows(); }
+    else if (p === 'back') { if (perf.upFrom === 'full') autoShFull = false; else if (perf.upFrom === 'off') autoNoShadows = true; else autoShLite = true; perf.upFrom = ''; perf.trial = 0; applyShadows(); }
     else if (r) { perf.restore = false; perf.keep = true; autoNoShadows = false; applyShadows(); }
     return !!(p || r);
   }
@@ -7179,6 +7237,7 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
   /* ---------------- events ---------------- */
   function onAction(act, el) {
     Sfx.resume(); Sfx.click();
+    const newRace = raceAgain;   // (every race started from here is on the track just driven: »Ponovi« and the qualifying's two buttons)
     switch (act) {
       case 'to-car': carFrom = 'title'; bg = 'show'; buildCarScreen(); showScreen('car'); break;
       case 'to-title': solaKar = false; if (mp) { Net.close(true); mp = null; } toTitle(); break;
@@ -7801,10 +7860,10 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       track = getTrack(S.track);
       Render.init($('gl'));
       try { document.fonts.load('800 italic 20px ApexMenu'); } catch (e) { }   // (the HUD's face before the first race: its rows and clock laid out in it from the first frame)
-      initAutoTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
+      initAutoTier(); worldTier = detailTier();   // the device's graphics tier for 'Samodejno' (before the first world is built)
       Render.setAtmos({ season: S.season, tod: S.tod });   // (before the first world: it is built in the season)
-      track.ovire(detailTier() + (S.quality === 'retro' ? 'r' : ''));   // (the trunks a car can hit are those of the forest drawn here: js/data/ovire.js)
-      const gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, detailTier());
+      track.ovire(worldTier + (S.quality === 'retro' ? 'r' : ''));   // (the trunks a car can hit are those of the forest drawn here: js/data/ovire.js)
+      const gw = Render.buildWorldSteps(track, S.quality === 'retro' ? 0.8 : 1, worldTier);
       Nalaganje.korak('zagon', performance.now() - t0); Nalaganje.konec('zagon');
       const next = () => { try {
         const t1 = performance.now(); let done = false;
@@ -7855,7 +7914,9 @@ const altSpan = (d) => [Math.min(d.alt[0], d.alt[1], d.altBot != null ? d.altBot
       window.__game = { skodaOf, outlineOf, mereOf, built: () => [...trackCache.keys()], comm: Comm, get ver() { return gameVer(); }, get detailTier() { return detailTier(); }, get race() { return race; }, get demo() { return demo; }, get phase() { return phase; }, get pitAuto() { return { st: pa.st, t: pa.t, n: pa.n, stop: pa.stop, k: pa.k }; }, get pauseInfo() { return piInfo && JSON.parse(JSON.stringify(piInfo)); }, get stopsLog() { return tw && race ? race.cars.map(c => ({ name: c.name, me: c === race.player, n: tw.stops.get(c) || 0, sets: (tw.sets.get(c) || { h: [] }).h.slice() })) : null; }, get pitStop() { return { on: cst.on, ok: cst.ok, rows: cst.rows.slice(), sel: cst.sel && Object.assign({}, cst.sel), def: cst.def && Object.assign({}, cst.def), plan: cst.plan && Object.assign({}, cst.plan), tl: cst.tl, tl0: cst.tl0, h: cst.h, h0: cst.h0, he: cst.he }; }, msg: (t, c, d) => showMsg(t, c, d), toast: (t, ms, tag) => toast(t, ms, tag), get toastTag() { return toastTag; }, get loadMs() { return loadMs; }, get fr() { return { raf: fr.raf, drawn: fr.drawn, demo: fr.demo, hz: Math.round(1000 / vs.ms), k: vs.k }; }, get stats() { return JSON.parse(JSON.stringify(st)); }, ghostLink: null, profExport, ghShare: (id, how) => ghShare(id, how), marksOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, marksFriendOf: (id) => { const d = Core.TRACKS.find(x => x.id === id); return d ? mkGet(MK_F + mkKey(d)).then(l => l.map(u => Array.from(u))) : Promise.resolve([]); }, get ghostF() { return ghFr && { name: ghFr.name, t: ghFr.t, lap: ghFr.g.lap }; }, get tower() { return tw && { rows: [...$('h-tower').querySelectorAll('.tw-r')].map(r => r.innerText.replace(/\s+/g, ' ').trim()), stops: race.cars.map(c => tw.stops.get(c) || 0) }; }, get repro() { return repro && { seed: repro.seed, on: !!(race && race.opts.repro) }; }, recSum: () => { if (!recd) return null; let h = 2166136261; for (const f of recd.frames) { const u = new Uint32Array(f.buffer, f.byteOffset, f.length); for (let i = 0; i < u.length; i++) h = Math.imul(h ^ u[i], 16777619); } return { n: recd.frames.length, h: (h >>> 0).toString(16) }; },   // (the recording's digest: the same race twice, the same frames)
         get quick() { return quick && { q: Object.assign({}, quick.q), done: quick.done }; }, get saver() { return saverOn(); }, set batLow(v) { batLow = !!v; renderSettings(); }, get screen() { return screen; }, get recFlags() { return recd ? recd.flags.map(f => Object.assign({}, f)) : null; }, S, onAction, pause, resume,
         get qual() { return qual && { id: qual.id, cr: qual.cr, seed: qual.seed, rain: qual.rain, sims: qual.sims ? qual.sims.k : 0, n: qual.nAI, lap: qual.lap, grid: qual.res ? qual.res.grid : 0 }; },
-        get adapt() { return { dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
+        get adapt() { return { ver: GAME_VER, full: autoShFull, fullLock: perf.fullLock, sur: perf.sur, busy: perf.busy, low: perf.low, limD: perf.limD, tier: detailTier(), worldTier, dyn: Render.getDynScale(), fx: Render.getFxLevel(), shadowsOn: shadowsOn(), lite: shadowLite(), autoLite: autoShLite, auto: autoNoShadows, trial: perf.trial, upLock: perf.upLock, best: perf.best, pending: perf.pending, restore: perf.restore, keep: perf.keep, check: perf.check }; },
+        // (tests: n whole windows of frames of ms with busy ms of work each, and from then on only the fed ones count; adaptBreak() follows at the game's own breaks)
+        adaptFeed(ms, busy, n) { perf.fake = true; perf.sum = perf.n = perf.bz = 0; const w = perf.w + (n || 1); let i = 0; while (perf.w < w && i++ < 1e5) adaptive(ms / 1000, busy, true); return perf.w; },
         get net() { if (!mp) return null; const R = mp.race, F = R && [...R.cars.values()][0];   // (theirs, left, got: the first of the others)
           return { role: mp.role, code: mp.code, open: Net.open, synced: Net.synced, peer: mp.peer, me: mp.me, players: mp.players.map(p => ({ id: p.id, name: p.name, car: p.car, in: p.in !== false })), track: mp.track, laps: mp.laps,
             quick: !!mp.quick, locked: Net.locked, setup: mp.setup && { grid: mp.setup.grid.slice() },

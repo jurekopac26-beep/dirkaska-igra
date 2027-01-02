@@ -154,12 +154,12 @@
  "world": {
   "ella": {
    "meshes": 3267,
-   "verts": 1712320,
+   "verts": 1712560,
    "instances": 67551,
-   "props": 81,
+   "props": 1220,
    "crowd": 86,
-   "world": "3f90f972",
-   "propsHash": "28c9fc57",
+   "world": "f79df2ae",
+   "propsHash": "693e3771",
    "floor": "4add2d03/8848",
    "groups": {
     "-:MeshLambertMaterial": "27936b33",
@@ -175,8 +175,8 @@
     "life:MeshLambertMaterial": "5db7e473",
     "lifeShadow:MeshBasicMaterial": "98b32c57",
     "life:MeshBasicMaterial": "4d1684c6",
-    "parkirani-blizu:MeshPhongMaterial": "a7ef422a",
-    "parkirani-dalec:MeshPhongMaterial": "b02b68f9",
+    "parkirani-blizu:MeshPhongMaterial": "7c34410",
+    "parkirani-dalec:MeshPhongMaterial": "efedc9d9",
     "dolina:MeshLambertMaterial": "e44e184c"
    }
   }

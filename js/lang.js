@@ -454,7 +454,7 @@
     'Ruski križ': 'Russian Cross', 'Ruska kapelica': 'Russian Chapel', 'Ajdovska deklica': 'Heathen Maiden', 'Velika lasnica': 'Grand Hairpin', 'Dolgi levi': 'Long Left', 'Predor': 'Tunnel',
     'Most Rocky Creek': 'Rocky Creek Bridge', 'Razgledišče Castle Rock': 'Castle Rock Viewpoint', 'Most Bixby Creek': 'Bixby Creek Bridge',   // (Big Sur)
     'Prvi ovinek': 'First Curve', 'Zanka': 'The Loop', 'Tianmenska jama': 'Tianmen Cave', 'S-zavoji': 'S Curves', 'Pod mostom': 'Under the Bridge', 'Lasnica': 'Hairpin', 'Zadnja ravnina': 'Back Straight', 'Zadnji ovinek': 'Final Corner',
-    'Soteska Uncompahgre': 'Uncompahgre Gorge', 'Slap Bear Creek': 'Bear Creek Falls', 'Velik plaz': 'Avalanche Slide', 'Galerija Riverside': 'Riverside Snow Shed', 'ZGRMEL SI V PREPAD!': 'OVER THE EDGE!', 'PREDALEČ OD CESTE!': 'TOO FAR OFF THE ROAD!',   // (Uncompahgre; Killar: a road with no barriers, too far off it)
+    'Soteska Uncompahgre': 'Uncompahgre Gorge', 'Slap Bear Creek': 'Bear Creek Falls', 'Velik plaz': 'Avalanche Slide', 'Galerija Riverside': 'Riverside Snow Shed', 'ZGRMEL SI V PREPAD!': 'OVER THE EDGE!', 'PREDALEČ OD CESTE!': 'TOO FAR OFF THE ROAD!', 'Vrni se na progo': 'Return to the track',   // (Uncompahgre; Killar: a road with no barriers, too far off it)
     'Lesoto': 'Lesotho',   // (Sani Pass: the top; Mkhomazana, Drakensberg and Twelve Apostles stay as they are)
     ...P('katu'),
     'Spodnje razgledišče': 'Valley Lookout', 'Razgledišče na grebenu': 'Ridge Lookout', 'Smučišče': 'Ski Runs', 'Smučarska vas': 'Ski Village',   // (Mount Hotham: the lookouts, the ski runs; the mountains stay as they are)
@@ -599,6 +599,11 @@
     'Dirkalni tovornjak: kabina nad motorjem, strešni deflektor in omejilnik pri 160 km/h.': 'A racing truck: the cab over the engine, a roof deflector and a limiter at 160 km/h.',
     'TITAN s cisterno: prikolica se v ovinku lomi, pri zaviranju potiska in je težka.': 'The TITAN with a tanker: the trailer folds in bends, pushes on the brakes and is heavy.',
     'Cestni vlak: srebrna kabina, dve zrcalni cisterni in dolly; dva zgiba, 28 metrov.': 'A road train: a silver cab, two mirror tanks and a dolly; two joints, 28 metres long.',
+    'TITAN z avtovozom: na dveh palubah pelje pet avtov iz igre; visok, dolg in težak.': 'The TITAN with a car carrier: five of the game\'s cars on two decks; tall, long and heavy.',
+    'TITAN s krilom vetrnice: 27 metrov krila sega daleč čez zadnje osi prikolice.': 'The TITAN with a wind turbine blade: 27 metres of it reach far past the trailer\'s rear axles.',
+    'Puščavski vlačilec z gozdarsko prikolico: dva kupa hlodov med koli, en zgib.': 'A desert tractor with a timber trailer: two stacks of logs between the stakes, one joint.',
+    'Gasilsko vozilo z lestvijo: težko in visoko, z modrimi lučmi na strehi kabine.': 'A fire engine with a turntable ladder: heavy and tall, with blue lights on its cab\'s roof.',
+    'Turistični avtobus, dvanajst metrov v enem kosu, s prtljago potnikov na strehi.': 'A touring coach, twelve metres in one piece, with the passengers\' luggage on its roof.',
     'Puščavski relijski tovornjak s kabino za motorjem, velikimi kolesi in rezervnimi kolesi.': 'A desert rally truck with the cab behind the engine, big wheels and spare wheels.',
     'Dirkalni kombi iz 80-ih in 90-ih z dirkalnim motorjem na sredini.': 'A racing van from the 80s and 90s with a race engine in the middle.',
     'Raztegnjena limuzina z zastavicama na blatnikih in obilo kroma.': 'A stretched limousine with two flags on the front wings and plenty of chrome.',
@@ -674,7 +679,7 @@
     'Roka {0} sname staro krilo s pokrova': 'Arm {0} lifts the old wing off the lid', 'Roka {0} prime krilo na regalu in ga nese k avtu': 'Arm {0} grips the wing on the rack and carries it to the car',
     'Roka {0} vzame krilo z vozička in ga nese k avtu': 'Arm {0} takes the wing from the trolley and carries it to the car', 'Roka {0} potisne krilo navzdol: nogi zaskočita v luknji': 'Arm {0} pushes the wing down: both legs click into the holes',
     'Roka {0} postavi krilo na pokrov prtljažnika': 'Arm {0} sets the wing on the boot lid', 'Roka {0} postavi staro krilo na prazno mesto v regalu': 'Arm {0} puts the old wing in an empty place on the rack',
-    'Roka {0} odloži staro krilo na voziček': 'Arm {0} puts the old wing on the trolley', 'Samovozeči voziček pripelje aero paket': 'A self-driving trolley brings the aero kit',
+    'Roka {0} odloži staro krilo na voziček': 'Arm {0} puts the old wing on the trolley', 'Samovozeči voziček pripelje nov spojler': 'A self-driving trolley brings the new spoiler',
     'Roka {0} vzame krilo z vozička': 'Arm {0} takes the wing from the trolley', 'Roka {0} vzame prag z vozička': 'Arm {0} takes the side skirt from the trolley', 'Roka {0} vzame difuzor z vozička': 'Arm {0} takes the diffuser from the trolley',
     'Roka {0} vzame sprednjo ustnico z vozička': 'Arm {0} takes the front lip from the trolley', 'Roka {0} položi prag vzdolž boka': 'Arm {0} lays the skirt along the side',
     'Roka {0} namesti difuzor pod zadnji odbijač': 'Arm {0} fits the diffuser under the rear bumper', 'Roka {0} potisne ustnico pod sprednji odbijač: zaskoči': 'Arm {0} pushes the lip under the front bumper: it clicks in',

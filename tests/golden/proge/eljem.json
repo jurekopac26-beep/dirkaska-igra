@@ -154,13 +154,13 @@
  "world": {
   "eljem": {
    "meshes": 764,
-   "verts": 775276,
+   "verts": 775342,
    "instances": 632,
-   "props": 0,
+   "props": 225,
    "crowd": 113,
-   "world": "40ecabaa",
-   "propsHash": "811c9dc5",
-   "floor": null,
+   "world": "5fff39f2",
+   "propsHash": "a9dd4ce5",
+   "floor": "7a8d80e5/10164",
    "groups": {
     "-:MeshLambertMaterial": "a4a8d956",
     "crowd:MeshLambertMaterial": "33d68aba",
@@ -172,8 +172,8 @@
     "-:MeshBasicMaterial": "e942a26b",
     "life:MeshLambertMaterial": "81e235fc",
     "life:MeshBasicMaterial": "cbce228d",
-    "parkirani-blizu:MeshPhongMaterial": "687901e",
-    "parkirani-dalec:MeshPhongMaterial": "e0c2d1a6"
+    "parkirani-blizu:MeshPhongMaterial": "38fec0b1",
+    "parkirani-dalec:MeshPhongMaterial": "f188900"
    }
   }
  }

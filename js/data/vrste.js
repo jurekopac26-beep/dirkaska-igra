@@ -32,7 +32,6 @@ var VRSTE_DATA = {
     sakhir: { f137v411: null, f32v96: null, f288v166: null, f46v38: null, f37v111: null, f14v42: null },   // lastni modeli kroga 10 (blizu, daleč): datljeva palma, mlado drevo na trati, nizek puščavski grm (Tetraena qatarensis) v kupu peska
     seoul: { f37v35: 'bor', f22v22: 'bor', f40v32: 'hrast', f17v16: 'hrast', f9v8: 'hrast' },
     sepang: { f140v420: 'datlja', f327v377: 'tropsko', f64v192: 'datlja', f30v90: ['h', 3, null, 'datlja'], f58v58: 'tropsko', f40v38: 'tropsko', f26v26: 'tropsko' },
-    spa: { f48v53: null, f198v281: null, f172v252: null },   // lastni modeli kroga 10: smreka (temno zelena), bukev, breza (belo deblo); daljni smreka in bukev sta v `skupno`
     tuzla: { f20v12: null },
     zandvoort: { f38v29: ['h', 4.5, 'grm', 'bukev'] },
     zurich: { f48v99: 'smreka', f42v36: 'listavec' }

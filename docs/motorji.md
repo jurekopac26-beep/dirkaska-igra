@@ -3,7 +3,7 @@
 ## Na kratko
 - Ena seja = eno vozilo = **ena datoteka: `js/garaza-motor/<id>.js`**. Nič drugega ne spreminjaj (ne seznama, ne osnove, ne testa, ne `js/garage*.js`, ne tega dokumenta). Napako v osnovi sporoči koordinaciji v eni vrstici.
 - Cilj: motor po obliki in pogonu vozila, v celoti v odprtini pod haubo; hauba se nad njim zapre; vsi deli ostanejo klikljivi.
-- `null` v datoteki = **samodejni motor**: prava vrsta motorja in vsi deli v odprtini, razporejeni samodejno. Tvoja seja ga zamenja z motorjem, narejenim za to vozilo. Vseh 80 datotek in seznam so že pripravljeni.
+- `null` v datoteki = **samodejni motor**: prava vrsta motorja in vsi deli v odprtini, razporejeni samodejno. Tvoja seja ga zamenja z motorjem, narejenim za to vozilo. Vseh 85 datotek in seznam so že pripravljeni.
 - Zahteva uporabnika: motor je **v karoseriji kot v pravem avtu**, ne na polici v zraku. Stene, dno in nosilce nariše osnova sama; nad rob blatnikov in maske del ne more.
 - Zgledi: `perun.js` (nizek klinast nos), `hudournik.js` (motor za voznikom), `medved.js` (velik terenski).
 
